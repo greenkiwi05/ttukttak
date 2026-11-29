@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import { GUIDES } from '../../data/guides.js';
+import { SITE } from '../../data/site.js';
+
+const fmt = (d: string) => d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}.${m}.${dd}`);
+const list = [...GUIDES].sort((a, b) => (b.updated ?? b.date).localeCompare(a.updated ?? a.date));
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${SITE.name} 가이드`,
+  url: new URL('/guides/', Astro.site).href,
+  hasPart: list.map((g) => ({ '@type': 'Article', headline: g.title, url: new URL(`/guides/${g.slug}/`, Astro.site).href })),
+}];
+---
+<Base title="가이드" description="아이폰 사진 변환, 신분증 사본 보내기, 사진 용량, PDF 작업, 날짜·퍼센트 계산처럼 생활 속에서 자주 막히는 일을 쉽게 풀어 쓴 글 모음이에요." jsonLd={jsonLd}>
+  <h1>가이드</h1>
+  <p class="lead">생활 속에서 자주 막히는 일을 쉽게 풀어 쓴 글이에요. 글마다 바로 쓸 수 있는 도구를 함께 소개해요.</p>
+  <div class="guide-list">
+    {list.map((g) => (
+      <a class="guide-item" href={`/guides/${g.slug}/`}>
+        <strong>{g.title}</strong>
+        <span>{g.description}</span>
+        <small>{fmt(g.updated ?? g.date)}</small>
+      </a>
+    ))}
+  </div>
+</Base>

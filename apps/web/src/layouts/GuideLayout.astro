@@ -1,0 +1,85 @@
+---
+// 가이드 글 공통 틀: 제목 → 날짜 → 본문(slot) → 광고 → 이 글의 도구 → 다른 가이드
+// Article·BreadcrumbList 구조화 데이터를 자동으로 넣는다. 글 정보는 src/data/guides.js
+import Base from './Base.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { getGuide, relatedGuides } from '../data/guides.js';
+import { getTool } from '../data/tools.js';
+import { SITE } from '../data/site.js';
+
+interface Props { slug: string }
+const { slug } = Astro.props;
+const guide = getGuide(slug);
+if (!guide) throw new Error(`guides.js에 등록되지 않은 slug: ${slug}`);
+const tools = guide.tools.map((t) => getTool(t)).filter((t) => t && t.status === 'live');
+const others = relatedGuides(slug, 3);
+const url = new URL(`/guides/${slug}/`, Astro.site).href;
+const fmt = (d: string) => d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}년 ${Number(m)}월 ${Number(dd)}일`);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.title,
+    description: guide.description,
+    datePublished: guide.date,
+    dateModified: guide.updated ?? guide.date,
+    inLanguage: 'ko',
+    mainEntityOfPage: url,
+    author: { '@type': 'Organization', name: SITE.name, url: new URL('/about/', Astro.site).href },
+    publisher: { '@type': 'Organization', name: SITE.name },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: '가이드', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: guide.title, item: url },
+    ],
+  },
+];
+---
+<Base title={guide.title} description={guide.description} jsonLd={jsonLd}>
+  <nav class="crumb" aria-label="현재 위치">
+    <a href="/">홈</a> › <a href="/guides/">가이드</a>
+  </nav>
+  <h1>{guide.title}</h1>
+  <p class="guide-meta">
+    {fmt(guide.date)}{guide.updated && guide.updated !== guide.date && ` · ${fmt(guide.updated)} 고침`} · {SITE.name}
+  </p>
+
+  <article class="prose guide-body">
+    <slot />
+  </article>
+
+  <AdSlot />
+
+  {tools.length > 0 && (
+    <section>
+      <h2>이 글에서 소개한 도구</h2>
+      <div class="tool-grid">
+        {tools.map((t) => (
+          <a class="tool-card" href={`/tools/${t!.slug}/`}>
+            <strong>{t!.title}</strong>
+            <small>{t!.short}</small>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {others.length > 0 && (
+    <section>
+      <h2>다른 가이드</h2>
+      <div class="tool-grid">
+        {others.map((g) => (
+          <a class="tool-card" href={`/guides/${g.slug}/`}>
+            <strong>{g.title}</strong>
+            <small>{g.description}</small>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

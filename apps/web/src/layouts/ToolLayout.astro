@@ -6,6 +6,7 @@ import Base from './Base.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { getTool, relatedTools, CATEGORIES } from '../data/tools.js';
 import { SITE } from '../data/site.js';
+import { guidesForTool } from '../data/guides.js';
 
 interface Props {
   slug: string;
@@ -17,6 +18,7 @@ const { slug, description, lead, faq } = Astro.props;
 const tool = getTool(slug);
 if (!tool) throw new Error(`tools.js에 등록되지 않은 slug: ${slug}`);
 const related = relatedTools(slug);
+const guides = guidesForTool(slug);
 const url = new URL(`/tools/${slug}/`, Astro.site).href;
 
 const jsonLd = [
@@ -76,6 +78,20 @@ const jsonLd = [
       </details>
     ))}
   </section>
+
+  {guides.length > 0 && (
+    <section>
+      <h2>함께 읽으면 좋은 가이드</h2>
+      <div class="guide-list">
+        {guides.map((g) => (
+          <a class="guide-item" href={`/guides/${g.slug}/`}>
+            <strong>{g.title}</strong>
+            <span>{g.description}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 
   {related.length > 0 && (
     <section>

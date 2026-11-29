@@ -1,0 +1,103 @@
+// 가이드 글 목록. 글 본문은 src/pages/guides/{slug}.astro, 목록·관련 글은 여기서 나온다.
+// tools: 글에서 소개하는 도구 slug (tools.js에 live로 있어야 함 — 테스트가 검사)
+
+/**
+ * @typedef {Object} Guide
+ * @property {string} slug
+ * @property {string} title       페이지 제목 (검색어를 담은 질문형)
+ * @property {string} description meta description (70~100자)
+ * @property {string} date        처음 쓴 날 (YYYY-MM-DD)
+ * @property {string} [updated]   고친 날
+ * @property {string[]} tools     관련 도구 slug
+ */
+
+/** @type {Guide[]} */
+export const GUIDES = [
+  {
+    slug: 'iphone-files-on-windows',
+    title: '아이폰 사진·동영상이 윈도우에서 안 열릴 때 (HEIC·HEVC)',
+    description: '아이폰 사진(HEIC)과 동영상(HEVC)이 윈도우 PC나 사이트에서 안 열리는 이유와, JPG·MP4로 바꾸는 방법, 처음부터 호환되게 찍는 설정을 정리했어요.',
+    date: '2026-11-30',
+    tools: ['heic-to-jpg', 'video-to-mp4', 'image-compress'],
+  },
+  {
+    slug: 'korean-age-types',
+    title: '만 나이·연 나이·세는 나이, 무엇이 다를까?',
+    description: '만 나이, 연 나이, 세는 나이의 차이와 계산법을 예시로 정리했어요. 만 나이 통일 이후 어디에 어떤 나이를 쓰는지, 빠른년생 이야기까지 담았어요.',
+    date: '2026-11-30',
+    tools: ['korean-age', 'graduation-year', 'lunar-calendar'],
+  },
+  {
+    slug: 'send-id-copy-safely',
+    title: '신분증 사본, 안전하게 보내는 법',
+    description: '신분증·통장 사본을 사진으로 보낼 때 개인정보를 지키는 방법을 정리했어요. 워터마크 넣기, 위치정보 지우기, PDF 비밀번호 걸기까지 순서대로 알려드려요.',
+    date: '2026-11-30',
+    tools: ['id-watermark', 'exif-remove', 'jpg-to-pdf', 'pdf-password'],
+  },
+  {
+    slug: 'image-size-basics',
+    title: '사진 용량은 왜 클까? 화질 지키며 줄이는 원리',
+    description: '사진 용량을 정하는 해상도·압축 품질·형식의 차이를 쉽게 정리했어요. 1MB·500KB 제한에 맞출 때 무엇부터 줄이면 화질 손해가 적은지 알려드려요.',
+    date: '2026-11-30',
+    tools: ['image-compress', 'image-convert', 'heic-to-jpg'],
+  },
+  {
+    slug: 'pdf-everyday-tasks',
+    title: 'PDF 자주 하는 작업 총정리 (합치기·나누기·용량·변환)',
+    description: 'PDF 합치기, 나누기, 용량 줄이기, 이미지·한글 변환, 비밀번호 걸기까지 자주 하는 작업을 상황별로 정리했어요. 프로그램 설치 없이 하는 방법도 알려드려요.',
+    date: '2026-11-30',
+    tools: ['pdf-merge-split', 'pdf-compress', 'pdf-to-jpg', 'jpg-to-pdf', 'pdf-to-hwp', 'pdf-password'],
+  },
+  {
+    slug: 'percent-mistakes',
+    title: '퍼센트 계산, 자주 틀리는 5가지',
+    description: '중복 할인, 올랐다 내린 가격, 퍼센트와 퍼센트포인트, 할인 전 가격 역산처럼 퍼센트 계산에서 자주 틀리는 경우를 예시와 함께 정리했어요.',
+    date: '2026-11-30',
+    tools: ['percent', 'savings-interest'],
+  },
+  {
+    slug: 'savings-vs-deposit',
+    title: '적금 이자는 왜 생각보다 적을까? 예금과 비교',
+    description: '연 4% 적금의 이자가 생각보다 적은 이유를 계산으로 보여드려요. 예금과 적금의 차이, 단리와 복리, 세금까지 이자를 볼 때 알아 둘 점을 정리했어요.',
+    date: '2026-11-30',
+    tools: ['savings-interest', 'loan-repayment', 'percent'],
+  },
+  {
+    slug: 'photo-location-privacy',
+    title: '사진 한 장으로 집 위치가 드러날 수 있어요 (EXIF)',
+    description: '휴대폰 사진에 담기는 위치·촬영 정보(EXIF)가 무엇인지, 어떤 경우에 남는지, 올리기 전에 확인하고 지우는 방법과 미리 막는 설정을 정리했어요.',
+    date: '2026-11-30',
+    tools: ['exif-remove', 'id-watermark', 'image-compress'],
+  },
+  {
+    slug: 'fair-random-picks',
+    title: '공정하게 뽑는 법: 사다리·제비뽑기·돌림판 비교',
+    description: '사다리타기, 제비뽑기, 돌림판은 언제 무엇을 쓰면 좋을까요? 상황별로 어울리는 방법과, 모두가 결과를 믿을 수 있게 뽑는 요령을 정리했어요.',
+    date: '2026-11-30',
+    tools: ['ladder', 'random-pick', 'wheel', 'what-to-eat'],
+  },
+  {
+    slug: 'date-counting-rules',
+    title: '날짜 계산이 하루씩 틀리는 이유 (시작일·영업일·개월)',
+    description: '두 날짜 사이 일수, 디데이, 영업일, 개월 수를 셀 때 하루씩 어긋나는 이유를 정리했어요. 시작일 포함, 말일 처리, 공휴일까지 예시로 알려드려요.',
+    date: '2026-11-30',
+    tools: ['days-between', 'd-day', 'business-days', 'couple-anniversary'],
+  },
+];
+
+export const getGuide = (slug) => GUIDES.find((g) => g.slug === slug);
+
+/** 이 도구를 소개하는 가이드 글 */
+export const guidesForTool = (toolSlug) => GUIDES.filter((g) => g.tools.includes(toolSlug));
+
+/** 같은 도구를 다루는 글을 먼저, 나머지는 목록 순서대로 */
+export function relatedGuides(slug, n = 3) {
+  const me = getGuide(slug);
+  if (!me) return [];
+  const score = (g) => g.tools.filter((t) => me.tools.includes(t)).length;
+  return GUIDES.filter((g) => g.slug !== slug)
+    .map((g, i) => ({ g, s: score(g), i }))
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .slice(0, n)
+    .map((x) => x.g);
+}

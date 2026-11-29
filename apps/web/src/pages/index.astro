@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import { CATEGORIES, toolsIn } from '../data/tools.js';
 import { SITE } from '../data/site.js';
+import { GUIDES } from '../data/guides.js';
+const guides = [...GUIDES].sort((a, b) => (b.updated ?? b.date).localeCompare(a.updated ?? a.date)).slice(0, 4);
 
 const groups = Object.entries(CATEGORIES).map(([key, cat]) => ({ key, ...cat, tools: toolsIn(key) }));
 ---
@@ -32,4 +34,18 @@ const groups = Object.entries(CATEGORIES).map(([key, cat]) => ({ key, ...cat, to
       </div>
     </section>
   ))}
+  <section class="home-group" id="guides">
+    <div class="group-head">
+      <h2><span aria-hidden="true">📖</span> 가이드</h2>
+      <a class="more" href="/guides/">전체 보기 →</a>
+    </div>
+    <div class="guide-list">
+      {guides.map((g) => (
+        <a class="guide-item" href={`/guides/${g.slug}/`}>
+          <strong>{g.title}</strong>
+          <span>{g.description}</span>
+        </a>
+      ))}
+    </div>
+  </section>
 </Base>
