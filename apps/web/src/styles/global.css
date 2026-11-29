@@ -224,6 +224,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .prose ul, .prose ol { padding-left: 1.3em; margin: 0 0 12px; }
 .prose li + li { margin-top: 6px; }
 .prose b { color: var(--text); }
+.prose table { width: 100%; border-collapse: collapse; margin: 4px 0 14px; font-size: .92rem; word-break: keep-all; }
+.prose th, .prose td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--text-soft); line-height: 1.55; }
+.prose th { background: var(--bg); color: var(--text); font-weight: 600; }
 .prose a, .faq a { color: var(--accent); }
 details { border-top: 1px solid var(--line); padding: 12px 0; }
 summary { cursor: pointer; font-weight: 600; }

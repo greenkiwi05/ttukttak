@@ -20,16 +20,50 @@ const faq = [
   <SolarTerms client:load />
 
   <Fragment slot="guide">
-    <h2>계절별 24절기</h2>
+    <h2>24절기는 어떻게 정해지나요?</h2>
+    <p>지구에서 보면 해는 1년 동안 하늘의 같은 길(황도)을 한 바퀴 돌아요. 이 길을 15도씩 24칸으로 나누고, 해가 각 칸의 시작점에 오는 날에 이름을 붙인 게 24절기예요. 해의 움직임으로 정하기 때문에 양력 날짜가 해마다 거의 같고, 하루 정도만 앞뒤로 움직여요. 절기는 보통 한 달에 두 번, 약 15일 간격으로 와요.</p>
+    <p>음력으로 지내던 시절에도 절기는 해를 기준으로 정했기 때문에, 계절이 언제 바뀌는지 알려 주는 달력 역할을 했어요. 씨를 뿌리고 거두는 때를 정하는 데 특히 중요했어요.</p>
+    <h2>절기별 날짜와 뜻</h2>
+    <p>아래 날짜는 해마다 비슷하게 돌아오는 대략적인 양력 날짜예요. 올해의 정확한 날짜와 시각은 위 표에서 확인하세요.</p>
+    <table>
+      <thead><tr><th>계절</th><th>절기</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="6">봄</td><td style="white-space: nowrap"><b>입춘</b><br /><small>2월 4일 무렵</small></td><td>봄이 시작돼요</td></tr>
+        <tr><td style="white-space: nowrap"><b>우수</b><br /><small>2월 19일 무렵</small></td><td>눈이 녹아 비가 되고 얼음이 풀려요</td></tr>
+        <tr><td style="white-space: nowrap"><b>경칩</b><br /><small>3월 5일 무렵</small></td><td>겨울잠 자던 개구리가 깨어나요</td></tr>
+        <tr><td style="white-space: nowrap"><b>춘분</b><br /><small>3월 20일 무렵</small></td><td>낮과 밤의 길이가 비슷해져요</td></tr>
+        <tr><td style="white-space: nowrap"><b>청명</b><br /><small>4월 5일 무렵</small></td><td>하늘이 맑고 날이 풀려요</td></tr>
+        <tr><td style="white-space: nowrap"><b>곡우</b><br /><small>4월 20일 무렵</small></td><td>곡식을 키우는 봄비가 내려요</td></tr>
+        <tr><td rowspan="6">여름</td><td style="white-space: nowrap"><b>입하</b><br /><small>5월 5일 무렵</small></td><td>여름이 시작돼요</td></tr>
+        <tr><td style="white-space: nowrap"><b>소만</b><br /><small>5월 21일 무렵</small></td><td>햇볕이 풍부해 만물이 자라 차올라요</td></tr>
+        <tr><td style="white-space: nowrap"><b>망종</b><br /><small>6월 6일 무렵</small></td><td>보리를 거두고 모를 심는 때예요</td></tr>
+        <tr><td style="white-space: nowrap"><b>하지</b><br /><small>6월 21일 무렵</small></td><td>낮이 1년 중 가장 길어요</td></tr>
+        <tr><td style="white-space: nowrap"><b>소서</b><br /><small>7월 7일 무렵</small></td><td>작은 더위, 본격적인 더위가 시작돼요</td></tr>
+        <tr><td style="white-space: nowrap"><b>대서</b><br /><small>7월 23일 무렵</small></td><td>큰 더위, 가장 무더운 때예요</td></tr>
+        <tr><td rowspan="6">가을</td><td style="white-space: nowrap"><b>입추</b><br /><small>8월 7일 무렵</small></td><td>가을이 시작돼요</td></tr>
+        <tr><td style="white-space: nowrap"><b>처서</b><br /><small>8월 23일 무렵</small></td><td>더위가 한풀 꺾여요</td></tr>
+        <tr><td style="white-space: nowrap"><b>백로</b><br /><small>9월 7일 무렵</small></td><td>풀잎에 흰 이슬이 맺혀요</td></tr>
+        <tr><td style="white-space: nowrap"><b>추분</b><br /><small>9월 23일 무렵</small></td><td>낮과 밤의 길이가 다시 비슷해져요</td></tr>
+        <tr><td style="white-space: nowrap"><b>한로</b><br /><small>10월 8일 무렵</small></td><td>찬 이슬이 맺혀요</td></tr>
+        <tr><td style="white-space: nowrap"><b>상강</b><br /><small>10월 23일 무렵</small></td><td>서리가 내리기 시작해요</td></tr>
+        <tr><td rowspan="6">겨울</td><td style="white-space: nowrap"><b>입동</b><br /><small>11월 7일 무렵</small></td><td>겨울이 시작돼요</td></tr>
+        <tr><td style="white-space: nowrap"><b>소설</b><br /><small>11월 22일 무렵</small></td><td>첫눈이 내릴 무렵이에요</td></tr>
+        <tr><td style="white-space: nowrap"><b>대설</b><br /><small>12월 7일 무렵</small></td><td>눈이 많이 내릴 무렵이에요</td></tr>
+        <tr><td style="white-space: nowrap"><b>동지</b><br /><small>12월 22일 무렵</small></td><td>밤이 1년 중 가장 길어요</td></tr>
+        <tr><td style="white-space: nowrap"><b>소한</b><br /><small>1월 5일 무렵</small></td><td>작은 추위</td></tr>
+        <tr><td style="white-space: nowrap"><b>대한</b><br /><small>1월 20일 무렵</small></td><td>큰 추위, 겨울의 마지막 절기예요</td></tr>
+      </tbody>
+    </table>
+    <h2>자주 찾는 절기와 풍습</h2>
     <ul>
-      <li><b>봄</b>: 입춘, 우수, 경칩, 춘분, 청명, 곡우</li>
-      <li><b>여름</b>: 입하, 소만, 망종, 하지, 소서, 대서</li>
-      <li><b>가을</b>: 입추, 처서, 백로, 추분, 한로, 상강</li>
-      <li><b>겨울</b>: 입동, 소설, 대설, 동지, 소한, 대한</li>
+      <li><b>입춘</b>: 봄을 맞으며 대문에 '입춘대길' 같은 글귀(입춘첩)를 붙이는 풍습이 있어요.</li>
+      <li><b>하지·동지</b>: 하지는 낮이, 동지는 밤이 가장 길어요. 동지에는 팥죽을 쑤어 먹는 풍습이 있어요.</li>
+      <li><b>춘분·추분</b>: 낮과 밤의 길이가 비슷해지는 날이에요. 이날을 지나면 낮과 밤 중 한쪽이 점점 길어져요.</li>
+      <li><b>소한·대한</b>: 이름으로는 대한이 더 춥지만, 우리나라에서는 소한 무렵이 더 추운 해가 많아요. 그래서 "대한이 소한 집에 놀러 갔다가 얼어 죽는다"는 말이 있어요.</li>
     </ul>
-    <h2>자주 찾는 절기</h2>
-    <p><b>입춘</b>은 봄의 시작으로 입춘첩을 붙이는 풍습이 있어요. <b>하지</b>는 낮이 가장 길고, <b>동지</b>는 밤이 가장 길어서 팥죽을 먹는 풍습이 있어요. <b>춘분</b>과 <b>추분</b>에는 낮과 밤의 길이가 비슷해져요.</p>
+    <h2>절기와 실제 날씨가 다른 이유</h2>
+    <p>입추가 지나도 한여름처럼 덥고, 입춘이 지나도 한겨울처럼 추운 날이 많아요. 24절기는 해의 위치로 정한 날이라, 땅과 바다가 데워지고 식는 데 걸리는 시간만큼 실제 날씨는 늦게 따라와요. 또 24절기는 옛날 중국 화북 지방의 기후를 바탕으로 이름을 붙여서, 우리나라 날씨와 조금씩 어긋나기도 해요. 절기는 "이제 계절이 바뀌기 시작한다"는 신호로 보면 좋아요.</p>
     <h2>공휴일도 함께 보세요</h2>
-    <p>절기는 공휴일이 아니에요. 쉬는 날은 <a href="/tools/holidays/">공휴일 달력</a>에서 확인하세요.</p>
+    <p>절기는 공휴일이 아니에요. 쉬는 날은 <a href="/tools/holidays/">공휴일 달력</a>에서, 주말과 공휴일을 뺀 일하는 날 수는 <a href="/tools/business-days/">영업일 계산기</a>에서 확인하세요.</p>
   </Fragment>
 </ToolLayout>
