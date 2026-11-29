@@ -72,6 +72,7 @@ export const TOOLS = [
   { slug: 'id-photo', title: '여권사진 규격 맞추기 (증명사진)', short: '여권·주민등록증·운전면허·반명함 사이즈로 자르기', keywords: '증명사진, 여권사진, 반명함, 이력서 사진, 사진 규격, 운전면허 사진, 민증 사진, 여권사진 규격, 여권사진 사이즈, 증명사진 규격, 증명사진 사이즈, 반명함 사이즈', category: 'photo', status: 'live' },
   { slug: 'image-to-text', title: '사진 글자 추출 (이미지 텍스트 변환)', short: '사진·캡처 속 글자를 텍스트로, 서버 업로드 없이', keywords: '이미지 텍스트 추출, 사진 글자 추출, ocr, 글자 인식, 캡처 글자 복사, 텍스트 변환, 이미지 글자 복사', category: 'photo', status: 'live' },
   { slug: 'image-merge', title: '사진 합치기', short: '여러 장을 세로·가로로 한 장에 이어 붙이기', keywords: '사진 합치기, 이미지 합치기, 캡처 이어붙이기, 사진 붙이기', category: 'photo', status: 'live' },
+  { slug: 'id-watermark', title: '신분증 사본 워터마크 (사진에 글자 넣기)', short: '사본에 제출처·용도 워터마크, 서버 업로드 없이', keywords: '신분증 워터마크, 신분증 사본 워터마크, 통장 사본 워터마크, 사진 워터마크 넣기, 워터마크 만들기, 사진에 글자 넣기, 그 외 사용 금지, 용도 외 사용 금지, 신분증 사본, 제출용', category: 'photo', status: 'live' },
   { slug: 'exif-remove', title: '사진 위치정보(EXIF) 지우기', short: '사진 속 GPS·촬영 정보(EXIF) 확인하고 삭제', keywords: '위치정보, gps, exif, 메타데이터, 개인정보, 사진 정보', category: 'photo', status: 'live' },
   // 글자·문구
   { slug: 'dollar-exchange-rate', title: '달러 환율 계산기', short: '오늘 달러 환율로 USD ↔ 원화 계산', keywords: '달러 환율, 달러환율계산기, 달러 환율 계산, 미국 환율, 원달러 환율, usd 환율, 1달러 원화, 달러 원화', category: 'calc', status: 'live', parent: 'exchange-rate' },
