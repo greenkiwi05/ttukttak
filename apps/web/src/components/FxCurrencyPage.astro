@@ -1,6 +1,6 @@
 ---
 // 통화별 환율 계산기 페이지 공통 틀 (달러·엔화·유로 등). 계산기는 ExchangeRate.vue에 통화만 고정해서 쓴다.
-// 설명(guide)과 FAQ는 페이지마다 따로 쓰고, 환율 출처·개인정보 FAQ 두 개는 여기서 붙인다.
+// 설명(guide)과 FAQ는 페이지마다 따로 쓴다. 통화 페이지끼리 같은 문장이 많으면 얇은 복제 페이지로 보일 수 있어서 공통 문구는 최소로 둔다.
 import ToolLayout from '../layouts/ToolLayout.astro';
 import ExchangeRate from './tools/ExchangeRate.vue';
 import { FX_PAGES } from '../data/fxPages.js';
@@ -13,12 +13,9 @@ interface Props {
   faq: { q: string; a: string }[];
 }
 const { slug, code, description, lead, faq } = Astro.props;
-const common = [
-  { q: '이 환율은 언제 기준인가요?', a: '한국수출입은행이 은행 영업일마다 고시하는 매매기준율이에요. 계산기 위에 고시 날짜가 나오고, 주말·공휴일에는 직전 영업일 환율이 보여요. 포털의 실시간 시세와는 몇 원 차이가 날 수 있어요.' },
-  { q: '입력한 금액은 서버로 전송되나요?', a: '아니요. 페이지가 받는 것은 그날 고시된 환율표뿐이고, 계산은 모두 브라우저 안에서 해요.' },
-];
+const name = (FX_PAGES.find((p) => p.slug === slug)?.label ?? code).replace(/^\S+\s/, '');
 ---
-<ToolLayout slug={slug} description={description} lead={lead} faq={[...faq, ...common]}>
+<ToolLayout slug={slug} description={description} lead={lead} faq={faq}>
   <nav class="fx-nav" aria-label="다른 통화 환율 계산기">
     {FX_PAGES.map((p) => (
       <a href={`/tools/${p.slug}/`} class:list={['chip', { on: p.slug === slug }]} aria-current={p.slug === slug ? 'page' : undefined}>{p.label}</a>
@@ -31,8 +28,8 @@ const common = [
     <slot name="guide" />
     <h2>더 알아보기</h2>
     <ul>
-      <li><a href="/tools/exchange-rate-history/">과거 환율 조회</a>: 날짜별 환율과 기간별 추이 그래프</li>
-      <li><a href="/tools/travel-payment/">해외 결제 수수료 계산기</a>: 카드로 결제하면 실제로 청구될 원화 금액</li>
+      <li><a href="/tools/exchange-rate-history/">과거 환율 조회</a>: 지난 {name} 환율 흐름</li>
+      <li><a href="/tools/travel-payment/">해외 결제 수수료 계산기</a>: {name} 카드 결제 청구액</li>
     </ul>
   </Fragment>
 </ToolLayout>
