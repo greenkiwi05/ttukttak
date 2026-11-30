@@ -83,6 +83,27 @@ export const GUIDES = [
     date: '2026-11-30',
     tools: ['days-between', 'd-day', 'business-days', 'couple-anniversary'],
   },
+  {
+    slug: 'annual-leave-planning',
+    title: '연차 쓰기 좋은 날 고르는 법 (2027년 연휴 계산)',
+    description: '공휴일과 주말 사이에 낀 평일을 골라 연차 하루로 4~5일 쉬는 방법을 정리했어요. 2027년 공식 공휴일로 설·추석·5월·10월 연휴를 계산해 두었어요.',
+    date: '2026-11-30',
+    tools: ['holidays', 'business-days', 'days-between'],
+  },
+  {
+    slug: 'neis-byte-tips',
+    title: '생기부 바이트 제한 맞추는 요령 (나이스 글자수)',
+    description: '나이스 생기부 입력에서 한글·영문·엔터·특수문자가 몇 바이트인지, 제한에 맞게 줄이는 요령과 복사할 때 숨은 바이트를 줄이는 방법을 정리했어요.',
+    date: '2026-11-30',
+    tools: ['neis-byte', 'char-count'],
+  },
+  {
+    slug: 'apartment-area-terms',
+    title: '전용면적·공급면적·평형, 집 크기 제대로 읽는 법',
+    description: '전용·공급·계약면적과 서비스면적의 차이, 34평형이 왜 전용 84㎡인지, 전용률로 집 크기를 비교하는 법을 정리했어요. 평과 ㎡ 바꾸는 법도 담았어요.',
+    date: '2026-11-30',
+    tools: ['pyeong', 'loan-repayment'],
+  },
 ];
 
 export const getGuide = (slug) => GUIDES.find((g) => g.slug === slug);
