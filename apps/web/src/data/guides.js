@@ -118,6 +118,20 @@ export const GUIDES = [
     date: '2026-11-30',
     tools: ['qr-scan', 'qr-code'],
   },
+  {
+    slug: 'year-end-greetings',
+    title: '연말연시 인사말, 단체 문자처럼 안 보이게 쓰는 법',
+    description: '상사, 거래처, 동료, 친구에게 보낼 연말·새해 인사를 관계별로 정리했어요. 보내는 때, 단체 문자처럼 안 보이게 쓰는 요령, 예시 문구와 자주 하는 실수까지 담았어요.',
+    date: '2026-11-30',
+    tools: ['greeting-message', 'signature-maker', 'holidays'],
+  },
+  {
+    slug: 'video-size-basics',
+    title: '동영상 용량은 왜 클까? 화질 지키며 줄이는 원리',
+    description: '동영상 용량이 비트레이트와 길이로 정해지는 원리, 해상도·화질·소리 중 무엇을 줄이면 좋은지, 25MB 같은 목표 용량에 맞추는 계산법을 정리했어요.',
+    date: '2026-11-30',
+    tools: ['video-compress', 'video-to-mp4', 'video-to-gif', 'video-to-mp3'],
+  },
 ];
 
 export const getGuide = (slug) => GUIDES.find((g) => g.slug === slug);
