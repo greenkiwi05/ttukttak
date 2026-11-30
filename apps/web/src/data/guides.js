@@ -104,6 +104,20 @@ export const GUIDES = [
     date: '2026-11-30',
     tools: ['pyeong', 'loan-repayment'],
   },
+  {
+    slug: 'overseas-card-vs-cash',
+    title: '해외여행, 환전·카드·트래블카드 뭐가 나을까?',
+    description: '해외여행에서 현금 환전, 카드 결제, 트래블카드에 돈이 어디서 더 붙는지 비교했어요. 원화 결제(DCC)를 피하는 법과 환전 금액 정하는 순서도 정리했어요.',
+    date: '2026-11-30',
+    tools: ['travel-payment', 'exchange-rate', 'yen-exchange-rate'],
+  },
+  {
+    slug: 'qr-code-scams',
+    title: 'QR코드 피싱(큐싱) 피하는 법',
+    description: '가짜 QR코드로 개인정보를 빼 가는 큐싱이 어떻게 일어나는지, 열기 전에 확인할 주소 유형과 QR을 열지 않고 내용만 보는 법, 피해 났을 때 할 일을 정리했어요.',
+    date: '2026-11-30',
+    tools: ['qr-scan', 'qr-code'],
+  },
 ];
 
 export const getGuide = (slug) => GUIDES.find((g) => g.slug === slug);
