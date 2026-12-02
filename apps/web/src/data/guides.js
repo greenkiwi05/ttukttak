@@ -132,6 +132,20 @@ export const GUIDES = [
     date: '2026-11-30',
     tools: ['video-compress', 'video-to-mp4', 'video-to-gif', 'video-to-mp3'],
   },
+  {
+    slug: 'hwp-file-wont-open',
+    title: '한글(HWP) 파일이 안 열릴 때, 상황별 해결법',
+    description: '맥·휴대폰·한글 없는 PC에서 HWP 파일이 안 열릴 때 읽기만, 인쇄·전달, 고쳐서 제출하기 등 상황별로 가장 빠른 방법을 정리했어요. HWPX 차이도 담았어요.',
+    date: '2026-12-02',
+    tools: ['hwp-viewer', 'hwp-to-pdf', 'pdf-to-hwp'],
+  },
+  {
+    slug: 'gpa-basics',
+    title: '학점 평점 계산법, 4.5와 4.3 환산까지',
+    description: '평점 평균, 전공 평점, 누적 평점이 어떻게 계산되는지 예시로 보여드려요. P/F 과목 처리, 목표 학점 역산, 4.5·4.3 만점 환산 때 주의할 점도 정리했어요.',
+    date: '2026-12-02',
+    tools: ['gpa-calculator'],
+  },
 ];
 
 export const getGuide = (slug) => GUIDES.find((g) => g.slug === slug);
