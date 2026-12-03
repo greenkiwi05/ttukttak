@@ -146,6 +146,20 @@ export const GUIDES = [
     date: '2026-12-02',
     tools: ['gpa-calculator'],
   },
+  {
+    slug: 'self-id-photo-tips',
+    title: '증명사진 셀프로 찍는 요령 (집에서 휴대폰으로)',
+    description: '집에서 휴대폰으로 증명사진을 찍을 때 배경, 빛, 카메라 거리, 자세를 어떻게 하면 좋은지 정리했어요. 반명함·여권·비자 규격에 맞춰 자르는 법도 담았어요.',
+    date: '2026-12-03',
+    tools: ['id-photo', 'driver-license-photo', 'us-visa-photo', 'image-compress'],
+  },
+  {
+    slug: 'passport-english-name',
+    title: '여권 영문 이름 정하기 전에 알아 둘 것',
+    description: '처음 여권을 만들 때 영문 이름을 정하는 기본 규칙, 성씨 표기를 가족과 맞추는 이유, 헷갈리는 이름 예시, 항공권·카드와 철자를 맞추는 법을 정리했어요.',
+    date: '2026-12-03',
+    tools: ['name-romanize', 'id-photo'],
+  },
 ];
 
 export const getGuide = (slug) => GUIDES.find((g) => g.slug === slug);
