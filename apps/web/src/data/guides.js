@@ -160,6 +160,13 @@ export const GUIDES = [
     date: '2026-12-03',
     tools: ['name-romanize', 'id-photo'],
   },
+  {
+    slug: 'travel-time-difference',
+    title: '해외여행 시차 계산하는 법 (서머타임·도착 시각까지)',
+    description: '도쿄·방콕·파리·뉴욕 등 주요 여행지와 서울의 시차, 서머타임 기간, 비행기 도착 현지 시각 계산법, 날짜변경선, 시차 적응 요령까지 정리했어요.',
+    date: '2026-12-09',
+    tools: ['world-time', 'exchange-rate', 'd-day'],
+  },
 ];
 
 export const getGuide = (slug) => GUIDES.find((g) => g.slug === slug);
