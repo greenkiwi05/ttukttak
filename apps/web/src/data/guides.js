@@ -167,6 +167,13 @@ export const GUIDES = [
     date: '2026-12-09',
     tools: ['world-time', 'exchange-rate', 'd-day'],
   },
+  {
+    slug: 'text-from-image',
+    title: '사진·캡처 속 글자 뽑아내는 법 (휴대폰·PC·스캔 PDF)',
+    description: '사진, 화면 캡처, 스캔한 PDF 속 글자를 복사하는 방법을 정리했어요. 아이폰·갤럭시 기본 기능, PC 캡처 붙여 넣기, 잘 읽히게 하는 요령까지 담았어요.',
+    date: '2026-12-14',
+    tools: ['image-to-text', 'pdf-to-jpg', 'char-count'],
+  },
 ];
 
 export const getGuide = (slug) => GUIDES.find((g) => g.slug === slug);
