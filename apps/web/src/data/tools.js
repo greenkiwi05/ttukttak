@@ -39,6 +39,7 @@ export const TOOLS = [
   { slug: 'discharge-date', title: '전역일 계산기', short: '입대일로 전역일·복무율·남은 날 계산', keywords: '전역일 계산기, 전역일계산기, 전역일, 군대 전역일, 소집해제일, 복무율, 군대 디데이, 입대일, 전역 d-day, 군대 남은 날, 사회복무요원 소집해제', category: 'date', status: 'live' },
   // 생활 계산
   { slug: 'calculator', title: '공학용 계산기', short: 'sin·log·제곱근까지, 식을 한 번에 계산', keywords: '계산기, 일반 계산기, 온라인 계산기, 공학 계산기, 삼각함수, 로그, 제곱근', category: 'calc', status: 'live' },
+  { slug: 'slope', title: '경사도 계산기 (경사 % 각도 변환)', short: '높이·거리로 경사 %, 각도, 1:N 비율 계산', keywords: '경사도 계산, 경사도 계산기, 경사도, 경사각, 경사각 계산, 기울기, 경사로 기울기, 퍼센트 경사, 경사 퍼센트, 경사 각도 변환, 1:12, 구배, 구배 계산, 경사로 길이', category: 'calc', status: 'live' },
   { slug: 'pyeong', title: '평수 계산기 (평 ↔ ㎡)', short: '평과 제곱미터를 바로 변환', keywords: '평, 제곱미터, ㎡, 면적, 아파트, 평형, 84', category: 'calc', status: 'live' },
   { slug: 'percent', title: '퍼센트(%)·할인율 계산기', short: '할인가, 증감률, 비율 계산', keywords: '%, 퍼센트, 백분율, 할인, 할인율, 증감률, 비율', category: 'calc', status: 'live' },
   { slug: 'loan-repayment', title: '대출 원리금 상환 계산기', short: '원리금균등·원금균등 상환표', keywords: '대출, 이자, 원리금균등, 원금균등, 주택담보대출, 상환표, 월 상환액', category: 'calc', status: 'live' },
