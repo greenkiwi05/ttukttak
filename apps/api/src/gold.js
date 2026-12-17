@@ -11,7 +11,9 @@ export const GOLD_SOURCE = '금융위원회 일반상품시세정보(KRX 금시�
 const MAIN = /99\.99_1kg/i;
 // 새 값은 영업일 오후 1시 이후 하루 한 번 → 13~18시(KST)는 1시간마다, 그 밖에는 3시간마다
 const refreshMs = (now) => { const h = new Date(now + 9 * 3600e3).getUTCHours(); return h >= 13 && h <= 18 ? 3600e3 : 3 * 3600e3; };
-const HISTORY_DAYS = 60; // 그래프·전일 비교용으로 최근 60일 (영업일 약 40일)
+const HISTORY_DAYS = 370; // 그래프용 최근 1년 (영업일 약 250일 × 종목 2개 ≈ 500줄)
+const PAGE_ROWS = 1000;
+const MAX_PAGES = 3;
 
 const num = (v) => { const n = Number(String(v ?? '').replace(/,/g, '').trim()); return Number.isFinite(n) ? n : null; };
 const ymd = (s) => { const d = String(s ?? '').trim(); return /^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : null; };
@@ -55,15 +57,25 @@ async function getJson(fetch, url) {
   }
 }
 
-/** 1~3시간이 지났으면 최근 60일치를 한 번에 받는다 (호출 1회). cron이 몇 초 늦게 돌아도 건너뛰지 않게 2분 여유 */
+/** 1~3시간이 지났으면 최근 1년치를 받는다 (보통 호출 1회, 많아도 3회). cron이 몇 초 늦게 돌아도 건너뛰지 않게 2분 여유 */
 export async function refreshGold({ kv, key, fetch, now = Date.now() }) {
   const saved = await kv.get(GOLD_KV, 'json');
   if (saved?.fetchedAt && now - Date.parse(saved.fetchedAt) < refreshMs(now) - 120e3) return { skipped: true };
   if (!key) return { error: 'API 키가 없어요 (HOLIDAY_KEY)' };
-  const q = new URLSearchParams({ serviceKey: key, resultType: 'json', numOfRows: '300', pageNo: '1', beginBasDt: compact(kstDay(now, HISTORY_DAYS)) });
-  const r = await getJson(fetch, `${GOLD_API}?${q}`);
-  if ('error' in r) return r;
-  const g = parseGold(r.body);
+  const all = [];
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const q = new URLSearchParams({ serviceKey: key, resultType: 'json', numOfRows: String(PAGE_ROWS), pageNo: String(page), beginBasDt: compact(kstDay(now, HISTORY_DAYS)) });
+    const r = await getJson(fetch, `${GOLD_API}?${q}`);
+    if ('error' in r) return r;
+    const check = parseGold(r.body); // 오류 응답 확인
+    if ('error' in check && !(page > 1 && check.error === '금 시세 항목이 없어요')) return check;
+    const raw = r.body?.response?.body?.items?.item;
+    const rows = Array.isArray(raw) ? raw : raw ? [raw] : [];
+    all.push(...rows);
+    const total = Number(r.body?.response?.body?.totalCount);
+    if (rows.length < PAGE_ROWS || !(all.length < total)) break;
+  }
+  const g = parseGold({ response: { header: { resultCode: '00' }, body: { items: { item: all } } } });
   if ('error' in g) return g;
   const data = { source: GOLD_SOURCE, unit: '원/g', fetchedAt: new Date(now).toISOString(), ...g };
   await kv.put(GOLD_KV, JSON.stringify(data));

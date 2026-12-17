@@ -53,7 +53,7 @@ test('갱신: V2 주소로 1번 부르고, 정해진 간격 안에는 다시 안
   assert.ok(calls[0].startsWith(GOLD_API + '?'));
   const q = new URL(calls[0]).searchParams;
   assert.equal(q.get('serviceKey'), 'k+/='); // 특수문자 키도 그대로 전달
-  assert.equal(q.get('beginBasDt'), '20261018');
+  assert.equal(q.get('beginBasDt'), '20251212'); // 370일 전
   const saved = JSON.parse(store.get(GOLD_KV));
   assert.equal(saved.price, 195000);
   assert.match(saved.source, /KRX 금시장/);
@@ -73,4 +73,23 @@ test('실패하면 저장값을 건드리지 않음', async () => {
   const r = await refreshGold({ kv, key: 'k', fetch: async () => new Response('<xml>', { status: 500 }), now: Date.now() });
   assert.ok(r.error);
   assert.equal(JSON.parse(store.get(GOLD_KV)).price, 1);
+});
+
+test('여러 페이지면 이어 받기', async () => {
+  const store = new Map();
+  const kv = { get: async () => null, put: async (k, v) => void store.set(k, v) };
+  const day = (i) => new Date(Date.UTC(2023, 0, 1) + i * 86400e3).toISOString().slice(0, 10).replaceAll('-', '');
+  const rows = Array.from({ length: 1200 }, (_, i) => item(day(i), '금 99.99_1Kg', String(100000 + i)));
+  const pages = { 1: rows.slice(0, 1000), 2: rows.slice(1000) };
+  const calls = [];
+  const fetch = async (u) => {
+    const p = Number(new URL(u).searchParams.get('pageNo'));
+    calls.push(p);
+    return new Response(JSON.stringify({ response: { header: { resultCode: '00' }, body: { totalCount: 1200, items: { item: pages[p] ?? [] } } } }));
+  };
+  assert.equal((await refreshGold({ kv, key: 'k', fetch, now: Date.parse('2026-12-17T05:00:00Z') })).updated, true);
+  assert.deepEqual(calls, [1, 2]);
+  const saved = JSON.parse(store.get(GOLD_KV));
+  assert.equal(saved.history.length, 1200);
+  assert.equal(saved.price, 101199);
 });

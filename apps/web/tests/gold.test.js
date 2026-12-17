@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { UNITS, PURITY, num, pricePerGram, valueOf, weightFor, convert, priceTable, fmtWeight, normalizeMarket, marketInput, loadMarket } from '../src/lib/gold.js';
+import { UNITS, PURITY, num, pricePerGram, valueOf, weightFor, convert, priceTable, fmtWeight, normalizeMarket, marketInput, loadMarket, cleanHistory, chartPoints, CHART_PERIODS } from '../src/lib/gold.js';
 
 test('단위와 순도 정의', () => {
   assert.equal(UNITS.don.grams, 3.75);
@@ -86,4 +86,19 @@ test('시세를 못 받으면 null (직접 입력)', async () => {
   assert.equal(await loadMarket(async () => new Response('{}', { status: 503 })), null);
   assert.equal(await loadMarket(async () => { throw new Error('offline'); }), null);
   assert.equal((await loadMarket(async () => new Response(JSON.stringify({ date: '2026-12-16', price: 2e5 })))).perGram, 2e5);
+});
+
+test('시세 기록 정리', () => {
+  assert.deepEqual(cleanHistory([['2026-12-15', 160090], ['2026-12-12', '158230'], ['어제', 1], ['2026-12-11', 0], null]), [['2026-12-12', 158230], ['2026-12-15', 160090]]);
+  assert.deepEqual(cleanHistory(undefined), []);
+  assert.deepEqual(normalizeMarket({ date: '2026-12-15', price: 160090, history: [['2026-12-15', 160090]] }).history, [['2026-12-15', 160090]]);
+});
+
+test('그래프 기간과 단위', () => {
+  const h = [['2025-12-01', 100000], ['2026-11-10', 150000], ['2026-12-15', 160000]];
+  assert.deepEqual(chartPoints(h, 30, 'g'), [['2026-12-15', 160000]]);
+  assert.deepEqual(chartPoints(h, 90, 'don'), [['2026-11-10', 562500], ['2026-12-15', 600000]]);
+  assert.equal(chartPoints(h, 365, 'g').length, 2);
+  assert.deepEqual(chartPoints([], 30), []);
+  assert.deepEqual(CHART_PERIODS.map((p) => p.days), [30, 90, 365]);
 });

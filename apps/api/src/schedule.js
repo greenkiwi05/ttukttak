@@ -91,12 +91,12 @@ export const SCHEDULE = [
   },
   {
     id: 'gold',
-    title: '금 시세 (KRX 금시장, 최근 60일)',
+    title: '금 시세 (KRX 금시장, 최근 1년)',
     crons: ['35 * * * *'],
     kst: '매시 35분 (13~18시는 1시간, 그 밖에는 3시간 지났을 때만)',
     source: '금융위원회 일반상품시세정보 V2 (공공데이터포털)',
     key: 'HOLIDAY_KEY',
-    maxCalls: 1,
+    maxCalls: 3, // 보통 1회 (1년치가 한 페이지)
     usual: '하루 약 12회 (새 값은 영업일 오후 1시 이후 하루 1번)',
     run: jobs.gold,
   },

@@ -79,13 +79,13 @@ export function fmtWeight(n, digits = 2) {
 
 /**
  * /api/gold 응답 → 화면용 시세. 이상하면 null
- * @returns {null | { date: string, perGram: number, perDon: number, diff: number|null, source: string }}
+ * @returns {null | { date: string, perGram: number, perDon: number, diff: number|null, source: string, history: [string, number][] }}
  */
 export function normalizeMarket(d) {
   const p = Number(d?.price);
   if (!d || !(p > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.date ?? ''))) return null;
   const diff = Number(d.diff);
-  return { date: d.date, perGram: p, perDon: Math.round(p * UNITS.don.grams), diff: Number.isFinite(diff) && d.diff !== null ? diff : null, source: String(d.source || '금융위원회 일반상품시세정보(KRX 금시장)') };
+  return { date: d.date, perGram: p, perDon: Math.round(p * UNITS.don.grams), diff: Number.isFinite(diff) && d.diff !== null ? diff : null, source: String(d.source || '금융위원회 일반상품시세정보(KRX 금시장)'), history: cleanHistory(d.history) };
 }
 
 /** 시세를 고른 기준(1돈/1g)에 맞춘 입력값 */
@@ -100,4 +100,29 @@ export function loadMarket(fetchFn = globalThis.fetch) {
     .catch(() => null)
     .then((d) => { if (!d) pending = null; return d; });
   return pending;
+}
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** 기록 [[날짜, 1g 가격], ...] 중 올바른 것만 날짜 오름차순으로 */
+export function cleanHistory(h) {
+  if (!Array.isArray(h)) return [];
+  return h.filter((p) => Array.isArray(p) && DAY_RE.test(String(p[0])) && Number(p[1]) > 0)
+    .map((p) => [String(p[0]), Number(p[1])])
+    .sort((a, b) => a[0].localeCompare(b[0]));
+}
+
+/** 그래프 기간 */
+export const CHART_PERIODS = [
+  { days: 30, label: '1개월' },
+  { days: 90, label: '3개월' },
+  { days: 365, label: '1년' },
+];
+
+/** 마지막 날짜에서 days일 안의 기록을 1돈/1g 기준 가격으로 */
+export function chartPoints(history, days, basis = 'don') {
+  if (!history.length) return [];
+  const last = Date.parse(history[history.length - 1][0] + 'T00:00:00Z');
+  const from = new Date(last - days * 86400e3).toISOString().slice(0, 10);
+  const k = basis === 'g' ? 1 : UNITS.don.grams;
+  return history.filter((p) => p[0] >= from).map((p) => [p[0], Math.round(p[1] * k)]);
 }

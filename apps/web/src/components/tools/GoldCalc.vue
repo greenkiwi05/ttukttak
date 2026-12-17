@@ -2,8 +2,9 @@
 // 금값 계산기 UI. 로직은 src/lib/gold.js.
 // 시세: 열 때마다 /api/gold(금융위원회 일반상품시세정보, KRX 금시장 최근 종가)를 받아 채운다.
 // 직접 넣은 값은 이 기기에 기억해 두지만, 시세를 못 받아 올 때만 다시 쓴다 (예전 값이 새 시세를 가리지 않게).
-import { ref, computed, watch, onMounted } from 'vue';
-import { UNITS, PURITY, WEIGHT_PRESETS, pricePerGram, valueOf, weightFor, convert, priceTable, fmtWeight, num, loadMarket, marketInput } from '../../lib/gold.js';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { UNITS, PURITY, WEIGHT_PRESETS, pricePerGram, valueOf, weightFor, convert, priceTable, fmtWeight, num, loadMarket, marketInput, chartPoints, CHART_PERIODS } from '../../lib/gold.js';
+import { geometry, nearest, stats, dateKo as dateLong } from '../../lib/fxHistory.js';
 
 type Unit = keyof typeof UNITS;
 type Pur = keyof typeof PURITY;
@@ -20,7 +21,7 @@ const budget = ref('');
 const uWeight = ref('1');
 const uFrom = ref<Unit>('don');
 const loaded = ref(false);
-type Market = { date: string; perGram: number; perDon: number; diff: number | null; source: string };
+type Market = { date: string; perGram: number; perDon: number; diff: number | null; source: string; history: [string, number][] };
 const market = ref<Market | null>(null);
 const marketText = computed(() => (market.value ? marketInput(market.value, basis.value) : null));
 const isMarket = computed(() => marketText.value !== null && num(price.value) === num(marketText.value));
@@ -60,6 +61,41 @@ const purities = Object.entries(PURITY) as [Pur, { label: string; ratio: number 
 const presetLabel = (d: number) => (d === 0.5 ? '반 돈' : d === 10 ? '10돈 (1냥)' : `${d}돈`);
 function setPreset(d: number) { weight.value = String(d); unit.value = 'don'; }
 const isPreset = (d: number) => unit.value === 'don' && num(weight.value) === d;
+
+// ── 시세 그래프 (환율 그래프와 같은 그리기 함수)
+const period = ref(90);
+const points = computed<[string, number][]>(() => (market.value ? chartPoints(market.value.history, period.value, basis.value) : []));
+const st = computed(() => (points.value.length > 1 ? stats(points.value) : null));
+const unitName = computed(() => (basis.value === 'g' ? '1g' : '1돈'));
+const box = ref<HTMLElement | null>(null);
+const width = ref(640);
+const H = 240;
+const BOX = computed(() => ({ w: width.value, h: H, left: 64, right: 12, top: 12, bottom: 28 }));
+const geo = computed(() => (points.value.length > 1 ? geometry(points.value, BOX.value) : null));
+const hover = ref<number | null>(null);
+watch([period, basis], () => { hover.value = null; });
+function onMove(e: PointerEvent) {
+  if (!geo.value) return;
+  const r = (e.currentTarget as SVGElement).getBoundingClientRect();
+  hover.value = nearest(geo.value.xs, e.clientX - r.left);
+}
+const tip = computed(() => {
+  if (hover.value === null || !geo.value || !points.value[hover.value]) return null;
+  const i = hover.value, x = geo.value.xs[i];
+  return { x, y: geo.value.ys[i], date: points.value[i][0], v: points.value[i][1], left: Math.min(Math.max(x - 75, 0), width.value - 150) };
+});
+// 세로 눈금은 만 원 단위로 짧게 (예: 60만)
+const yLabel = (v: number) => (v >= 10000 ? (v / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만' : v.toLocaleString('ko-KR'));
+const xLabel = (d: string) => `${Number(d.slice(5, 7))}.${Number(d.slice(8))}`;
+let ro: ResizeObserver | null = null;
+watch(box, (el) => {
+  ro?.disconnect();
+  if (!el) return;
+  width.value = el.clientWidth || 640;
+  ro = new ResizeObserver(() => { width.value = el.clientWidth || width.value; });
+  ro.observe(el);
+});
+onBeforeUnmount(() => ro?.disconnect());
 </script>
 
 <template>
@@ -147,6 +183,35 @@ const isPreset = (d: number) => unit.value === 'don' && num(weight.value) === d;
       </table>
     </div>
   </template>
+
+  <template v-if="market && market.history.length > 1">
+    <h3 class="tt">금 시세 추이 <small class="muted">(KRX 금시장 종가, 원 / {{ unitName }})</small></h3>
+    <div class="chips" role="group" aria-label="그래프 기간">
+      <button v-for="p in CHART_PERIODS" :key="p.days" type="button" class="chip" :class="{ on: period === p.days }" @click="period = p.days">{{ p.label }}</button>
+    </div>
+    <div ref="box" class="chart">
+      <svg v-if="geo" :width="width" :height="H" role="img" :aria-label="`최근 금 시세 그래프, ${unitName} 기준`" @pointermove="onMove" @pointerdown="onMove" @pointerleave="hover = null">
+        <g class="grid"><line v-for="t in geo.yTicks" :key="'y' + t.v" :x1="BOX.left" :x2="width - BOX.right" :y1="t.y" :y2="t.y" /></g>
+        <g class="axis">
+          <text v-for="t in geo.yTicks" :key="'yl' + t.v" :x="BOX.left - 8" :y="t.y + 4" text-anchor="end">{{ yLabel(t.v) }}</text>
+          <text v-for="t in geo.xTicks" :key="'xl' + t.d" :x="t.x" :y="H - 8" text-anchor="middle">{{ xLabel(t.d) }}</text>
+        </g>
+        <path :d="geo.path" class="line" />
+        <template v-if="tip">
+          <line class="cross" :x1="tip.x" :x2="tip.x" :y1="BOX.top" :y2="H - BOX.bottom" />
+          <circle :cx="tip.x" :cy="tip.y" r="5" class="dot" />
+        </template>
+        <rect :x="BOX.left" :y="0" :width="Math.max(0, width - BOX.left - BOX.right)" :height="H" fill="transparent" />
+      </svg>
+      <div v-if="tip" class="tip" :style="{ left: tip.left + 'px' }"><small>{{ dateLong(tip.date) }}</small><b>{{ won(tip.v) }}</b></div>
+    </div>
+    <div v-if="st" class="stat-grid">
+      <div class="stat"><small>기간 최고</small><b>{{ won(st.max.v) }}</b><small>{{ dateKo(st.max.date) }}</small></div>
+      <div class="stat"><small>기간 최저</small><b>{{ won(st.min.v) }}</b><small>{{ dateKo(st.min.date) }}</small></div>
+      <div class="stat"><small>기간 변동</small><b :class="st.diff > 0 ? 'up' : st.diff < 0 ? 'down' : ''">{{ st.diff > 0 ? '+' : '' }}{{ st.pct }}%</b><small>{{ dateKo(st.first.date) }}부터</small></div>
+    </div>
+    <p class="muted src" style="margin: 8px 0 0">그래프를 누르거나 손가락으로 훑으면 그날 가격이 보여요. 1돈/1g은 위 시세 기준을 따라가요.</p>
+  </template>
 </template>
 
 <style scoped>
@@ -158,6 +223,26 @@ const isPreset = (d: number) => unit.value === 'don' && num(weight.value) === d;
 .market p { margin: 6px 0 0; }
 .market .btn-sub { margin-top: 8px; }
 .market .src { font-size: .85rem; }
+.chart { position: relative; min-height: 240px; }
+.chart svg { display: block; touch-action: pan-y; user-select: none; }
+.grid line { stroke: var(--line); stroke-width: 1; }
+.axis text { font-size: 12px; fill: var(--muted); }
+.line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.dot { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+.tip { position: absolute; top: 0; width: 150px; pointer-events: none; background: var(--text); color: #fff; border-radius: 8px; padding: 6px 10px; display: flex; flex-direction: column; font-size: .85rem; line-height: 1.35; }
+.tip small { opacity: .8; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.stat { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; min-width: 0; }
+.stat small { color: var(--muted); font-size: .78rem; }
+.stat b { font-size: 1rem; white-space: nowrap; }
+/* 휴대폰: 한 줄에 하나씩 (이름 · 값 · 날짜) */
+@media (max-width: 560px) {
+  .stat-grid { grid-template-columns: 1fr; gap: 6px; }
+  .stat { flex-direction: row; align-items: baseline; gap: 8px; }
+  .stat small:first-child { width: 4.5em; flex: none; }
+  .stat small:last-child { margin-left: auto; }
+}
 .up { color: #d33; }
 .down { color: #2463d6; }
 .see { display: inline-block; margin-top: 10px; text-decoration: none; font-weight: 600; }
