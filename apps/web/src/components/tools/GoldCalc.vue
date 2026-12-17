@@ -9,8 +9,6 @@ import { geometry, nearest, stats, dateKo as dateLong } from '../../lib/fxHistor
 type Unit = keyof typeof UNITS;
 type Pur = keyof typeof PURITY;
 const KEY = 'ttukttak:gold';
-// 다른 곳(금은방·은행) 시세도 보고 넣을 수 있게 네이버 금시세 검색을 새 창으로 연다 (입력값은 보내지 않음)
-const NAVER_GOLD = 'https://search.naver.com/search.naver?query=' + encodeURIComponent('금시세');
 const price = ref('');
 const basis = ref<'don' | 'g'>('don');
 const tab = ref<'weight' | 'budget' | 'unit'>('weight');
@@ -118,7 +116,6 @@ onBeforeUnmount(() => ro?.disconnect());
       <button v-if="!isMarket" type="button" class="btn-sub" @click="useMarket">이 시세 넣기</button>
       <p class="muted src">출처: {{ market.source }}, 공공데이터포털</p>
     </div>
-    <a class="btn-sub see" :href="NAVER_GOLD" target="_blank" rel="noopener">다른 금 시세 보러 가기 ↗</a>
   </div>
 
   <div class="tabs" role="tablist" style="margin-top: 16px">
@@ -245,7 +242,6 @@ onBeforeUnmount(() => ro?.disconnect());
 }
 .up { color: #d33; }
 .down { color: #2463d6; }
-.see { display: inline-block; margin-top: 10px; text-decoration: none; font-weight: 600; }
 .tt { margin: 22px 0 6px; font-size: 1rem; }
 /* 휴대폰에서도 네 칸이 한 화면에 들어가게 */
 .glance th, .glance td { padding: 8px 6px; }
