@@ -9,7 +9,8 @@ export const GOLD_KV = 'gold:latest';
 export const GOLD_SOURCE = '금융위원회 일반상품시세정보(KRX 금시장)';
 /** 대표 종목: 거래가 가장 많은 1kg 종목 (값은 1g당 가격). 없으면 다른 금 종목 */
 const MAIN = /99\.99_1kg/i;
-const REFRESH_MS = 3 * 3600e3; // 3시간마다 (새 값은 하루 한 번)
+// 새 값은 영업일 오후 1시 이후 하루 한 번 → 13~18시(KST)는 1시간마다, 그 밖에는 3시간마다
+const refreshMs = (now) => { const h = new Date(now + 9 * 3600e3).getUTCHours(); return h >= 13 && h <= 18 ? 3600e3 : 3 * 3600e3; };
 const HISTORY_DAYS = 60; // 그래프·전일 비교용으로 최근 60일 (영업일 약 40일)
 
 const num = (v) => { const n = Number(String(v ?? '').replace(/,/g, '').trim()); return Number.isFinite(n) ? n : null; };
@@ -54,10 +55,10 @@ async function getJson(fetch, url) {
   }
 }
 
-/** 3시간이 지났으면 최근 60일치를 한 번에 받는다 (호출 1회) */
+/** 1~3시간이 지났으면 최근 60일치를 한 번에 받는다 (호출 1회). cron이 몇 초 늦게 돌아도 건너뛰지 않게 2분 여유 */
 export async function refreshGold({ kv, key, fetch, now = Date.now() }) {
   const saved = await kv.get(GOLD_KV, 'json');
-  if (saved?.fetchedAt && now - Date.parse(saved.fetchedAt) < REFRESH_MS) return { skipped: true };
+  if (saved?.fetchedAt && now - Date.parse(saved.fetchedAt) < refreshMs(now) - 120e3) return { skipped: true };
   if (!key) return { error: 'API 키가 없어요 (HOLIDAY_KEY)' };
   const q = new URLSearchParams({ serviceKey: key, resultType: 'json', numOfRows: '300', pageNo: '1', beginBasDt: compact(kstDay(now, HISTORY_DAYS)) });
   const r = await getJson(fetch, `${GOLD_API}?${q}`);

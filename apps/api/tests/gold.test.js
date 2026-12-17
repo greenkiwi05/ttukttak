@@ -41,7 +41,7 @@ test('한국 날짜', () => {
   assert.equal(kstDay(Date.parse('2026-12-16T15:30:00Z'), 60), '2026-10-18');
 });
 
-test('갱신: V2 주소로 1번 부르고, 3시간 안에는 다시 안 부름', async () => {
+test('갱신: V2 주소로 1번 부르고, 정해진 간격 안에는 다시 안 부름', async () => {
   const store = new Map();
   const kv = { get: async (k) => (store.has(k) ? JSON.parse(store.get(k)) : null), put: async (k, v) => void store.set(k, v) };
   const calls = [];
@@ -57,10 +57,14 @@ test('갱신: V2 주소로 1번 부르고, 3시간 안에는 다시 안 부름',
   const saved = JSON.parse(store.get(GOLD_KV));
   assert.equal(saved.price, 195000);
   assert.match(saved.source, /KRX 금시장/);
-  assert.deepEqual(await refreshGold({ kv, key: 'k', fetch, now: now + 3600e3 }), { skipped: true });
+  assert.deepEqual(await refreshGold({ kv, key: 'k', fetch, now: now + 1800e3 }), { skipped: true });
   assert.equal(calls.length, 1);
-  await refreshGold({ kv, key: 'k', fetch, now: now + 4 * 3600e3 });
+  await refreshGold({ kv, key: 'k', fetch, now: now + 3600e3 - 5000 }); // 14시(KST) → 1시간 간격, cron이 조금 일찍 돌아도 받음
   assert.equal(calls.length, 2);
+  const night = Date.parse('2026-12-17T13:00:00Z'); // 22시(KST) → 3시간 간격
+  await refreshGold({ kv, key: 'k', fetch, now: night });
+  assert.deepEqual(await refreshGold({ kv, key: 'k', fetch, now: night + 2 * 3600e3 }), { skipped: true });
+  assert.equal(calls.length, 3);
 });
 
 test('실패하면 저장값을 건드리지 않음', async () => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 금값 계산기 UI. 로직은 src/lib/gold.js.
-// 시세: /api/gold(금융위원회 일반상품시세정보, KRX 금시장 최근 종가)를 받아 채운다. 직접 넣은 값이 있으면 그게 우선이고,
-// 직접 넣은 값만 이 기기에 기억한다 (자동으로 채운 값은 저장하지 않아 다음에 열면 새 시세가 들어간다).
+// 시세: 열 때마다 /api/gold(금융위원회 일반상품시세정보, KRX 금시장 최근 종가)를 받아 채운다.
+// 직접 넣은 값은 이 기기에 기억해 두지만, 시세를 못 받아 올 때만 다시 쓴다 (예전 값이 새 시세를 가리지 않게).
 import { ref, computed, watch, onMounted } from 'vue';
 import { UNITS, PURITY, WEIGHT_PRESETS, pricePerGram, valueOf, weightFor, convert, priceTable, fmtWeight, num, loadMarket, marketInput } from '../../lib/gold.js';
 
@@ -34,7 +34,7 @@ onMounted(async () => {
   } catch { /* 저장 불가 */ }
   loaded.value = true;
   market.value = await loadMarket();
-  if (!price.value.trim()) useMarket();
+  useMarket(); // 받아 온 최신 시세가 우선. 못 받으면 위에서 넣은 저장값 그대로
 });
 // 1돈/1g을 바꿀 때 자동으로 채운 시세면 그 기준 값으로 바꿔 준다
 watch(basis, (b, old) => {
