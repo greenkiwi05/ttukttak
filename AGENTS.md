@@ -49,6 +49,7 @@ apps/
     src/lotto.js              로또 당첨번호 수집(동행복권)·D1 저장·KV 요약본
     src/holidays.js           공휴일·24절기 (한국천문연구원 특일 정보) 연도별 수집·KV 저장
     src/fuel.js               유가 (오피넷 전국·시도별 평균)
+    src/gold.js               금 시세 (금융위원회 일반상품시세정보 V2, KRX 금시장 최근 종가)
     src/ip.js                 내 IP 확인 (/api/ip: 접속 IP·통신사를 돌려주기만, 저장 안 함)
     tests/*.test.js           백엔드 로직 테스트
 scripts/check-secrets.mjs   커밋 전 비밀정보 검사 (pre-commit 훅)

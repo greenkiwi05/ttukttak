@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { UNITS, PURITY, num, pricePerGram, valueOf, weightFor, convert, priceTable, fmtWeight } from '../src/lib/gold.js';
+import { UNITS, PURITY, num, pricePerGram, valueOf, weightFor, convert, priceTable, fmtWeight, normalizeMarket, marketInput, loadMarket } from '../src/lib/gold.js';
 
 test('단위와 순도 정의', () => {
   assert.equal(UNITS.don.grams, 3.75);
@@ -67,4 +67,23 @@ test('무게 표시', () => {
   assert.equal(fmtWeight(2), '2');
   assert.equal(fmtWeight(1234.5), '1,234.5');
   assert.equal(fmtWeight(NaN), '-');
+});
+
+test('KRX 시세 응답 정리', () => {
+  const m = normalizeMarket({ date: '2026-12-16', price: 195320, diff: -500, source: '금융위원회 일반상품시세정보(KRX 금시장)' });
+  assert.equal(m.perGram, 195320);
+  assert.equal(m.perDon, 732450);
+  assert.equal(m.diff, -500);
+  assert.equal(marketInput(m, 'g'), '195320');
+  assert.equal(marketInput(m, 'don'), '732450');
+  assert.equal(normalizeMarket({ date: '2026-12-16', price: 1, diff: null }).diff, null);
+  assert.equal(normalizeMarket(null), null);
+  assert.equal(normalizeMarket({ error: '아직' }), null);
+  assert.equal(normalizeMarket({ date: '어제', price: 1 }), null);
+});
+
+test('시세를 못 받으면 null (직접 입력)', async () => {
+  assert.equal(await loadMarket(async () => new Response('{}', { status: 503 })), null);
+  assert.equal(await loadMarket(async () => { throw new Error('offline'); }), null);
+  assert.equal((await loadMarket(async () => new Response(JSON.stringify({ date: '2026-12-16', price: 2e5 })))).perGram, 2e5);
 });

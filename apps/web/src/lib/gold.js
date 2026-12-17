@@ -76,3 +76,28 @@ export function fmtWeight(n, digits = 2) {
   if (n === null || n === undefined || !Number.isFinite(n)) return '-';
   return (Math.round(n * 10 ** digits) / 10 ** digits).toLocaleString('ko-KR', { maximumFractionDigits: digits });
 }
+
+/**
+ * /api/gold 응답 → 화면용 시세. 이상하면 null
+ * @returns {null | { date: string, perGram: number, perDon: number, diff: number|null, source: string }}
+ */
+export function normalizeMarket(d) {
+  const p = Number(d?.price);
+  if (!d || !(p > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.date ?? ''))) return null;
+  const diff = Number(d.diff);
+  return { date: d.date, perGram: p, perDon: Math.round(p * UNITS.don.grams), diff: Number.isFinite(diff) && d.diff !== null ? diff : null, source: String(d.source || '금융위원회 일반상품시세정보(KRX 금시장)') };
+}
+
+/** 시세를 고른 기준(1돈/1g)에 맞춘 입력값 */
+export const marketInput = (m, basis) => String(basis === 'g' ? m.perGram : m.perDon);
+
+let pending = null;
+/** 최근 KRX 금 시세 (/api/gold). 실패하면 null — 그때는 직접 입력 */
+export function loadMarket(fetchFn = globalThis.fetch) {
+  pending ??= fetchFn('/api/gold')
+    .then((r) => (r.ok ? r.json() : null))
+    .then(normalizeMarket)
+    .catch(() => null)
+    .then((d) => { if (!d) pending = null; return d; });
+  return pending;
+}

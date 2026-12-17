@@ -5,6 +5,7 @@ import { ensureSchema, saveDay, backfillOnce } from './history.js';
 import { LOTTO_SCHEMA, LOTTO_KV, syncLotto, expectedRound } from './lotto.js';
 import { refreshHolidays, refreshTerms } from './holidays.js';
 import { refreshFuel } from './fuel.js';
+import { refreshGold } from './gold.js';
 
 /** KV 키 모음 (작업이 쓰고, API가 읽는다) */
 export const KV = {
@@ -15,6 +16,7 @@ export const KV = {
   holidaysError: 'holidays:error',
   termsError: 'solarterms:error',
   fuelError: 'fuel:error',
+  goldError: 'gold:error',
 };
 
 // 오류 문구에 키가 섞여 나가지 않게 가린다
@@ -99,4 +101,11 @@ export async function fuel(env) {
   const r = await refreshFuel({ kv: env.RATES, key: env.OPINET_KEY, fetch: fetcher });
   if (r.error) await saveError(env, KV.fuelError, mask(r.error, env.OPINET_KEY), 86400);
   else if (r.updated) await env.RATES.delete(KV.fuelError); // 성공하면 지난 오류 기록은 지운다
+}
+
+/** 금 시세: 3시간마다 최근 60일치 (공휴일과 같은 공공데이터포털 키) */
+export async function gold(env) {
+  const r = await refreshGold({ kv: env.RATES, key: env.HOLIDAY_KEY, fetch: fetcher });
+  if (r.error) await saveError(env, KV.goldError, mask(r.error, env.HOLIDAY_KEY), 86400);
+  else if (r.updated) await env.RATES.delete(KV.goldError);
 }

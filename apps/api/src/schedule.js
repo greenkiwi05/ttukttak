@@ -89,6 +89,17 @@ export const SCHEDULE = [
     usual: '하루 약 24회 (3시간마다 3회)',
     run: jobs.fuel,
   },
+  {
+    id: 'gold',
+    title: '금 시세 (KRX 금시장, 최근 60일)',
+    crons: ['35 * * * *'],
+    kst: '매시 35분 (3시간 지났을 때만)',
+    source: '금융위원회 일반상품시세정보 V2 (공공데이터포털)',
+    key: 'HOLIDAY_KEY',
+    maxCalls: 1,
+    usual: '하루 약 8회 (새 값은 영업일 오후 1시 이후 하루 1번)',
+    run: jobs.gold,
+  },
 ];
 
 /** wrangler.jsonc에 있어야 할 cron 목록 */

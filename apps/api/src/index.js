@@ -1,11 +1,12 @@
 // 뚝딱 Worker: /api/* 만 여기서 처리하고, 나머지 요청은 정적 사이트(apps/web/dist)로 넘긴다.
 // - API는 KV·D1에 저장된 값만 돌려준다. 외부 API를 부르는 정기 작업은 schedule.js(일정표) + jobs.js(내용).
-// - API 키는 코드에 없다. Cloudflare 비밀 환경변수(EXIM_KEY, HOLIDAY_KEY)로 넣는다 (로컬은 .dev.vars).
+// - API 키는 코드에 없다. Cloudflare 비밀 환경변수(EXIM_KEY, HOLIDAY_KEY, OPINET_KEY)로 넣는다 (로컬은 .dev.vars).
 import { kstDate } from './rates.js';
 import { coverage, history, day, isDate, isCode, BACKFILL_START, DONE_KEY } from './history.js';
 import { LOTTO_KV, roundDetail } from './lotto.js';
 import { HOLIDAY_KV, TERMS_KV } from './holidays.js';
 import { FUEL_KV } from './fuel.js';
+import { GOLD_KV } from './gold.js';
 import { ipInfo } from './ip.js';
 import { KV, refreshRates, lottoFromVisit } from './jobs.js';
 import { jobsFor, SCHEDULE } from './schedule.js';
@@ -22,12 +23,12 @@ async function stored(env, kvKey, errKey, emptyMsg, maxAge) {
 async function status(env) {
   const get = (k) => env.RATES.get(k, 'json').catch(() => null);
   const jobs = await Promise.all(SCHEDULE.map(async (j) => ({ id: j.id, title: j.title, kst: j.kst, last: await get(`job:${j.id}`) })));
-  const [rates, holidays, terms, lotto, fuel, cursor, done, cov] = await Promise.all([
-    get(KV.rates), get(HOLIDAY_KV), get(TERMS_KV), get(LOTTO_KV), get(FUEL_KV),
+  const [rates, holidays, terms, lotto, fuel, gold, cursor, done, cov] = await Promise.all([
+    get(KV.rates), get(HOLIDAY_KV), get(TERMS_KV), get(LOTTO_KV), get(FUEL_KV), get(GOLD_KV),
     env.RATES.get('backfill:cursor'), env.RATES.get(DONE_KEY), coverage(env.DB).catch(() => null),
   ]);
   const errors = {};
-  for (const [k, key] of Object.entries({ rates: KV.ratesError, holidays: KV.holidaysError, terms: KV.termsError, lotto: KV.lottoError, fuel: KV.fuelError })) errors[k] = (await get(key))?.reason ?? null;
+  for (const [k, key] of Object.entries({ rates: KV.ratesError, holidays: KV.holidaysError, terms: KV.termsError, lotto: KV.lottoError, fuel: KV.fuelError, gold: KV.goldError })) errors[k] = (await get(key))?.reason ?? null;
   return json({
     now: new Date().toISOString(),
     jobs,
@@ -38,6 +39,7 @@ async function status(env) {
       solarTermsYears: Object.keys(terms?.years ?? {}),
       lottoLatest: lotto?.latest?.round ?? null,
       fuel: fuel?.date ?? null,
+      gold: gold?.date ?? null,
     },
     lastErrors: errors,
   });
@@ -120,6 +122,7 @@ export default {
       if (url.pathname === '/api/holidays') return await stored(env, HOLIDAY_KV, KV.holidaysError, '공휴일을 아직 불러오지 못했어요', 3600);
       if (url.pathname === '/api/solar-terms') return await stored(env, TERMS_KV, KV.termsError, '24절기를 아직 불러오지 못했어요', 86400);
       if (url.pathname === '/api/fuel') return await stored(env, FUEL_KV, KV.fuelError, '유가를 아직 불러오지 못했어요', 1800);
+      if (url.pathname === '/api/gold') return await stored(env, GOLD_KV, KV.goldError, '금 시세를 아직 불러오지 못했어요', 1800);
       if (url.pathname === '/api/lotto/round') return await cached(request, ctx, () => lottoRoundApi(url, env));
     } catch (e) {
       console.log('API 오류:', String(e));
