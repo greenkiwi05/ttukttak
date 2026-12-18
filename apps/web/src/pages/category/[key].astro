@@ -3,6 +3,8 @@
 import Base from '../../layouts/Base.astro';
 import { CATEGORIES, toolsIn } from '../../data/tools.js';
 import { SITE } from '../../data/site.js';
+import { CATEGORY_INTRO } from '../../data/categoryIntro.js';
+import { GUIDES } from '../../data/guides.js';
 
 export function getStaticPaths() {
   return Object.keys(CATEGORIES).map((key) => ({ params: { key } }));
@@ -12,6 +14,12 @@ const { key } = Astro.params as { key: keyof typeof CATEGORIES };
 const cat = CATEGORIES[key];
 const tools = toolsIn(key);
 const title = `${cat.label} 도구 모음`;
+const intro = CATEGORY_INTRO[key];
+const bySlug = new Map(tools.map((t) => [t.slug, t]));
+const mine = new Set(tools.map((t) => t.slug));
+// 이 카테고리 도구를 소개하는 가이드 (겹치는 도구가 많은 순, 최대 4편)
+const guides = GUIDES.map((g) => ({ g, n: g.tools.filter((s) => mine.has(s)).length }))
+  .filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 4).map((x) => x.g);
 const url = new URL(`/category/${key}/`, Astro.site).href;
 const jsonLd = [
   {
@@ -37,4 +45,37 @@ const jsonLd = [
       </a>
     ))}
   </div>
+
+  <article class="prose" style="margin-top: 28px">
+    <p>{intro.intro}</p>
+    <h2>상황별로 골라 쓰기</h2>
+    {intro.groups.map((grp) => (
+      <>
+        <h3>{grp.h}</h3>
+        <ul>
+          {grp.items.map(([slug, text]) => (
+            <li><a href={`/tools/${slug}/`}>{bySlug.get(slug)?.title}</a>: {text}</li>
+          ))}
+        </ul>
+      </>
+    ))}
+    <h2>알아 두면 좋은 점</h2>
+    <ul>
+      {intro.tips.map((t) => <li>{t}</li>)}
+    </ul>
+  </article>
+
+  {guides.length > 0 && (
+    <section>
+      <h2>함께 읽으면 좋은 가이드</h2>
+      <div class="guide-list">
+        {guides.map((g) => (
+          <a class="guide-item" href={`/guides/${g.slug}/`}>
+            <strong>{g.title}</strong>
+            <span>{g.description}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 </Base>
