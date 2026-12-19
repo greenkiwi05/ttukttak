@@ -69,6 +69,11 @@ export const NEXT_TOOLS = {
   'name-romanize': [['id-photo', '여권사진 규격을 맞춰요'], ['us-visa-photo', '미국 비자 사진을 만들어요']],
   'stamp-maker': [['signature-maker', '서명 이미지도 만들어요'], ['jpg-to-pdf', '도장 찍은 서류를 PDF로 묶어요']],
   'signature-maker': [['stamp-maker', '도장 이미지도 만들어요'], ['pdf-password', '서명한 PDF에 비밀번호를 걸어요']],
+  // 기기 테스트
+  'webcam-test': [['mic-test', '마이크도 함께 확인해요'], ['speaker-test', '스피커 좌우 소리도 확인해요']],
+  'mic-test': [['webcam-test', '카메라도 함께 확인해요'], ['speaker-test', '스피커·이어폰 좌우를 확인해요']],
+  'speaker-test': [['mic-test', '이어폰 마이크도 확인해요'], ['dead-pixel-test', '모니터 불량화소를 확인해요']],
+  'dead-pixel-test': [['webcam-test', '노트북 카메라도 확인해요'], ['speaker-test', '스피커 좌우 소리도 확인해요']],
   // 뽑기·게임
   'what-to-eat': [['wheel', '후보를 넣고 돌림판으로 정해요'], ['dutch-pay', '밥값을 나눠 계산해요']],
   ladder: [['random-pick', '당첨자 뽑기·팀 나누기를 해요'], ['wheel', '돌림판으로 하나를 골라요']],

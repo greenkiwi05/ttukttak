@@ -8,6 +8,7 @@ export const CATEGORIES = {
   calc: { label: '생활 계산', emoji: '🧮', desc: '평수 변환, 퍼센트·할인율, 대출 상환, 적금 이자, 환율, 해외 결제 수수료처럼 자주 하는 생활 계산을 바로 해요. 환율은 오늘 고시 환율을 불러와요.' },
   text: { label: '글자·문구', emoji: '✍️', desc: '자기소개서 글자수 세기, 링크·와이파이 QR코드 만들기, 경조사·명절 인사 문구까지. 글과 관련된 일을 바로 끝내요. 입력한 글은 저장되지 않아요.' },
   fun: { label: '뽑기·게임', emoji: '🎲', desc: '온라인 사다리타기, 제비뽑기, 팀 나누기, 순서 정하기처럼 공정하게 정해야 할 때 바로 써요. 브라우저의 보안 난수로 누구에게도 유리하지 않게 섞어요.' },
+  device: { label: '기기 테스트', emoji: '🖥️', desc: '웹캠, 마이크, 스피커 좌우, 모니터 불량화소를 설치 없이 바로 확인해요. 카메라 화면과 마이크 소리는 어디에도 저장되거나 전송되지 않아요.' },
 };
 
 /**
@@ -102,6 +103,11 @@ export const TOOLS = [
   { slug: 'lotto', title: '로또 번호 생성기', short: '6/45 번호 무작위 뽑기, 고정수·제외수', keywords: '로또, 로또번호, 번호 생성, 자동번호, 6/45', category: 'fun', status: 'live' },
   { slug: 'wheel', title: '돌림판 (룰렛 돌리기)', short: '항목 넣고 돌려서 공정하게 하나 고르기', keywords: '돌림판, 룰렛, 룰렛 돌리기, 점심 메뉴 추천, 메뉴 정하기, 벌칙, 랜덤 돌림판, 원판', category: 'fun', status: 'live' },
   { slug: 'random-pick', title: '제비뽑기·랜덤 뽑기', short: '당첨자 뽑기, 팀 나누기, 순서 정하기', keywords: '제비뽑기, 추첨, 랜덤, 팀 나누기, 순서 정하기, 당첨자', category: 'fun', status: 'live' },
+  // 기기 테스트
+  { slug: 'webcam-test', title: '웹캠 테스트 (카메라 확인)', short: '카메라 화면·해상도·초당 프레임 바로 확인', keywords: '웹캠 테스트, 카메라 테스트, 웹캠 확인, 노트북 카메라 테스트, 화상카메라 테스트, 캠 테스트, 웹캠 해상도, 줌 카메라 테스트, 카메라 안 켜짐', category: 'device', status: 'live' },
+  { slug: 'mic-test', title: '마이크 테스트 (녹음 확인)', short: '소리 크기 막대, 5초 녹음해서 다시 듣기', keywords: '마이크 테스트, 마이크 확인, 마이크 녹음 테스트, 헤드셋 마이크 테스트, 이어폰 마이크 테스트, 노트북 마이크, 마이크 소리 안들림, 마이크 음량', category: 'device', status: 'live' },
+  { slug: 'speaker-test', title: '스피커 좌우 테스트 (이어폰 왼쪽 오른쪽)', short: '왼쪽·오른쪽·양쪽 소리를 따로 들어보기', keywords: '스피커 테스트, 스피커 좌우 테스트, 이어폰 좌우 테스트, 이어폰 테스트, 헤드폰 테스트, 왼쪽 오른쪽 소리, 좌우 소리 확인, 스테레오 테스트, 사운드 테스트', category: 'device', status: 'live' },
+  { slug: 'dead-pixel-test', title: '모니터 불량화소 테스트 (데드픽셀 확인)', short: '전체 화면 단색으로 튀는 점(불량화소) 찾기', keywords: '불량화소 테스트, 데드픽셀 테스트, 모니터 불량화소, 불량화소 확인, 데드픽셀 확인, 핫픽셀, 휘점, 모니터 테스트, 노트북 화면 테스트, 액정 테스트', category: 'device', status: 'live' },
 ];
 
 export const liveTools = () => TOOLS.filter((t) => t.status === 'live');
