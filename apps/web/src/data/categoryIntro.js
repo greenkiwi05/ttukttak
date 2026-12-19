@@ -56,6 +56,7 @@ export const CATEGORY_INTRO = {
       { h: '개인정보 지키기', items: [
         ['id-watermark', '신분증 사본에 "○○ 제출용" 같은 글자를 넣어 다른 곳에 쓰이지 않게 해요.'],
         ['exif-remove', '사진에 담긴 촬영 위치·기기 정보를 확인하고 지워요.'],
+        ['photo-mosaic', '캡처 속 이름·전화번호·얼굴을 모자이크나 검은 칸으로 가려요.'],
       ] },
     ],
     tips: [

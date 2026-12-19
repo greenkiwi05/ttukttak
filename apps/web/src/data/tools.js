@@ -75,6 +75,7 @@ export const TOOLS = [
   { slug: 'image-merge', title: '사진 합치기', short: '여러 장을 세로·가로로 한 장에 이어 붙이기', keywords: '사진 합치기, 이미지 합치기, 캡처 이어붙이기, 사진 붙이기', category: 'photo', status: 'live' },
   { slug: 'id-watermark', title: '신분증 사본 워터마크 (사진에 글자 넣기)', short: '사본에 제출처·용도 워터마크, 서버 업로드 없이', keywords: '신분증 워터마크, 신분증 사본 워터마크, 통장 사본 워터마크, 사진 워터마크 넣기, 워터마크 만들기, 사진에 글자 넣기, 그 외 사용 금지, 용도 외 사용 금지, 신분증 사본, 제출용', category: 'photo', status: 'live' },
   { slug: 'exif-remove', title: '사진 위치정보(EXIF) 지우기', short: '사진 속 GPS·촬영 정보(EXIF) 확인하고 삭제', keywords: '위치정보, gps, exif, 메타데이터, 개인정보, 사진 정보', category: 'photo', status: 'live' },
+  { slug: 'photo-mosaic', title: '사진 모자이크 (개인정보 가리기)', short: '이름·번호·얼굴을 모자이크·흐리게·검은 칸으로', keywords: '사진 모자이크, 모자이크 처리, 모자이크 사이트, 사진 가리기, 개인정보 가리기, 캡처 가리기, 얼굴 모자이크, 번호판 가리기, 주민번호 가리기, 송장 가리기, 블러, 사진 블러 처리, 흐리게, 검은 칸', category: 'photo', status: 'live' },
   // 글자·문구
   { slug: 'dollar-exchange-rate', title: '달러 환율 계산기', short: '오늘 달러 환율로 USD ↔ 원화 계산', keywords: '달러 환율, 달러환율계산기, 달러 환율 계산, 미국 환율, 원달러 환율, usd 환율, 1달러 원화, 달러 원화', category: 'calc', status: 'live', parent: 'exchange-rate' },
   { slug: 'yen-exchange-rate', title: '엔화 환율 계산기 (100엔)', short: '오늘 엔화 환율로 JPY ↔ 원화 계산', keywords: '엔화 환율, 일본 환율, 일본환율계산기, 엔화 계산, 100엔, 1만엔, jpy, 엔 원화, 엔환율', category: 'calc', status: 'live', parent: 'exchange-rate' },

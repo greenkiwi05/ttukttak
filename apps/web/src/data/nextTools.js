@@ -57,6 +57,7 @@ export const NEXT_TOOLS = {
   'image-to-text': [['char-count', '꺼낸 글의 글자수를 세요'], ['pdf-to-jpg', 'PDF 페이지를 사진으로 바꿔요']],
   'image-merge': [['image-compress', '합친 사진의 용량을 줄여요'], ['jpg-to-pdf', '사진을 PDF로 묶어요']],
   'id-watermark': [['exif-remove', '사진 속 위치정보를 지워요'], ['pdf-password', 'PDF로 보낸다면 비밀번호를 걸어요']],
+  'photo-mosaic': [['exif-remove', '다른 사진의 위치정보도 지워요'], ['id-watermark', '신분증 사본에 워터마크를 넣어요']],
   'exif-remove': [['id-watermark', '신분증 사본에 워터마크를 넣어요'], ['image-compress', '사진 용량을 줄여요']],
   // 글자·문구
   'char-count': [['neis-byte', '생기부 바이트 수를 세요'], ['word-count', '영어 단어 수를 세요']],
