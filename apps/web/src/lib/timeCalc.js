@@ -80,3 +80,54 @@ export function sumDurations(text) {
   }
   return { total, count: lines.length - bad.length, bad };
 }
+
+// ── 24시간제 ↔ 오전·오후 변환 ──
+const AM_RE = /^(오전|am|a\.m\.?)\s*/i;
+const PM_RE = /^(오후|pm|p\.m\.?)\s*/i;
+
+/**
+ * 시각 문자열 → { min, from } ('오후 8시 30분'·'pm 8:30'이면 from '12', '20:30'·'20시 30분'이면 from '24').
+ * '오전·오후'가 붙으면 시는 0~12만 받는다 (오전 12시 = 0시, 오후 12시 = 12시). 해석 불가면 null
+ */
+export function parseClock(str) {
+  let s = String(str ?? '').trim().replace(/\s+/g, ' ');
+  if (!s) return null;
+  // 'pm 8:30', '8:30 pm', '8시 오후' 모두 받기
+  const tail = /\s*(오전|오후|am|pm|a\.m\.?|p\.m\.?)$/i.exec(s);
+  if (tail && !AM_RE.test(s) && !PM_RE.test(s)) s = `${tail[1]} ${s.slice(0, tail.index)}`;
+  let half = null;
+  if (AM_RE.test(s)) { half = 'am'; s = s.replace(AM_RE, ''); }
+  else if (PM_RE.test(s)) { half = 'pm'; s = s.replace(PM_RE, ''); }
+  if (!half) {
+    const m = parseTime(s);
+    return m === null ? null : { min: m % 1440, from: '24' };
+  }
+  const parts = s.split(/[^\d]+/).filter(Boolean);
+  if (!parts.length || parts.length > 2) return null;
+  let h, mm;
+  if (parts.length === 2) { h = +parts[0]; mm = +parts[1]; }
+  else if (parts[0].length <= 2) { h = +parts[0]; mm = 0; }
+  else if (parts[0].length <= 4) { h = +parts[0].slice(0, -2); mm = +parts[0].slice(-2); }
+  else return null;
+  if (h > 12 || mm > 59) return null;
+  const h24 = half === 'am' ? (h === 12 ? 0 : h) : (h === 12 ? 12 : h + 12);
+  return { min: h24 * 60 + mm, from: '12' };
+}
+
+/** 분(0~1439) → '오후 8시 30분'. 0시는 '오전 12시 (자정)', 12시는 '오후 12시 (정오)' */
+export function to12h(min) {
+  const h = Math.floor(min / 60) % 24, m = min % 60;
+  const half = h < 12 ? '오전' : '오후';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  const note = m === 0 && h === 0 ? ' (자정)' : m === 0 && h === 12 ? ' (정오)' : '';
+  return `${half} ${h12}시${m ? ` ${m}분` : ''}${note}`;
+}
+
+/** 분 → { colon: '20:30', ko: '20시 30분' } */
+export function to24h(min) {
+  const h = Math.floor(min / 60) % 24, m = min % 60;
+  return { colon: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, ko: `${h}시${m ? ` ${m}분` : ''}` };
+}
+
+/** 0~23시 변환표 [[24시간제 시, '오전 12시 (자정)'], ...] */
+export const AMPM_TABLE = Array.from({ length: 24 }, (_, h) => [h, to12h(h * 60)]);
