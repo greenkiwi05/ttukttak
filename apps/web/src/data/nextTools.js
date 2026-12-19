@@ -61,6 +61,7 @@ export const NEXT_TOOLS = {
   'exif-remove': [['id-watermark', '신분증 사본에 워터마크를 넣어요'], ['image-compress', '사진 용량을 줄여요']],
   // 글자·문구
   'char-count': [['neis-byte', '생기부 바이트 수를 세요'], ['word-count', '영어 단어 수를 세요']],
+  'korean-english-typo': [['char-count', '바꾼 글의 글자수를 세요'], ['keyboard-test', '키보드가 제대로 눌리는지 확인해요']],
   'neis-byte': [['char-count', '공백 포함·제외 글자수를 세요'], ['image-to-text', '사진 속 글을 텍스트로 꺼내요']],
   'word-count': [['char-count', '한글 글자수를 세요'], ['image-to-text', '사진 속 영어 지문을 텍스트로 꺼내요']],
   'qr-scan': [['qr-code', '내 QR코드를 만들어요'], ['image-to-text', '사진 속 글자를 텍스트로 꺼내요']],

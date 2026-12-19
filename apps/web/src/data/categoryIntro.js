@@ -136,6 +136,7 @@ export const CATEGORY_INTRO = {
         ['char-count', '자기소개서처럼 글자수 제한이 있는 글을 공백 포함·제외로 세요.'],
         ['neis-byte', '학교생활기록부(나이스)에 넣을 글이 몇 바이트인지 세요.'],
         ['word-count', '영어 에세이나 과제의 단어 수를 세요.'],
+        ['korean-english-typo', '한/영 키를 안 누르고 친 dkssud 같은 글을 한글로 되돌려요.'],
       ] },
       { h: 'QR코드', items: [
         ['qr-code', '링크나 와이파이 정보를 QR코드로 만들어요.'],
