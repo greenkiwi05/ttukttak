@@ -78,7 +78,11 @@ export const NEXT_TOOLS = {
   'dead-pixel-test': [['keyboard-test', '키보드 입력도 확인해요'], ['mouse-test', '마우스 더블클릭도 확인해요']],
   'keyboard-test': [['mouse-test', '마우스 클릭도 확인해요'], ['dead-pixel-test', '모니터 불량화소를 확인해요']],
   'mouse-test': [['keyboard-test', '키보드 입력도 확인해요'], ['dead-pixel-test', '모니터 불량화소를 확인해요']],
+  'mosquito-sound-test': [['speaker-test', '이어폰 왼쪽·오른쪽도 확인해요'], ['mic-test', '마이크도 함께 확인해요']],
   // 뽑기·게임
+  'time-sense-test': [['color-test', '색감 테스트로 한 판 더 해요'], ['ladder', '진 사람 벌칙을 사다리로 정해요']],
+  'color-test': [['time-sense-test', '10초 맞추기로 한 판 더 해요'], ['chosung-quiz', '초성 퀴즈도 만들어 봐요']],
+  'chosung-quiz': [['random-pick', '팀을 무작위로 나눠요'], ['time-sense-test', '10초 맞추기로 벌칙을 정해요']],
   'what-to-eat': [['wheel', '후보를 넣고 돌림판으로 정해요'], ['dutch-pay', '밥값을 나눠 계산해요']],
   ladder: [['random-pick', '당첨자 뽑기·팀 나누기를 해요'], ['wheel', '돌림판으로 하나를 골라요']],
   'lotto-results': [['lotto-stats', '많이 나온 번호를 봐요'], ['lotto', '이번 주 번호를 만들어요']],
