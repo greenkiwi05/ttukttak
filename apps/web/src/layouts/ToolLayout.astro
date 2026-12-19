@@ -1,12 +1,13 @@
 ---
 // 모든 도구 페이지의 공통 틀:
-// 제목 → 도구(slot) → 광고 → 설명(slot "guide") → FAQ → 다른 도구
+// 제목 → 도구(slot) → 이어서 쓰면 좋은 도구(data/nextTools.js) → 광고 → 설명(slot "guide") → FAQ → 다른 도구
 // FAQ는 화면에도 보이고 FAQPage 구조화 데이터로도 들어간다.
 import Base from './Base.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { getTool, relatedTools, CATEGORIES } from '../data/tools.js';
 import { SITE } from '../data/site.js';
 import { guidesForTool } from '../data/guides.js';
+import { nextFor } from '../data/nextTools.js';
 
 interface Props {
   slug: string;
@@ -17,7 +18,9 @@ interface Props {
 const { slug, description, lead, faq } = Astro.props;
 const tool = getTool(slug);
 if (!tool) throw new Error(`tools.js에 등록되지 않은 slug: ${slug}`);
-const related = relatedTools(slug);
+const next = nextFor(slug, getTool);
+const nextSlugs = new Set(next.map((x) => x.tool.slug));
+const related = relatedTools(slug, 4 + nextSlugs.size).filter((t) => !nextSlugs.has(t.slug)).slice(0, 4);
 const guides = guidesForTool(slug);
 const url = new URL(`/tools/${slug}/`, Astro.site).href;
 
@@ -62,6 +65,20 @@ const jsonLd = [
   <section class="card">
     <slot />
   </section>
+
+  {next.length > 0 && (
+    <nav class="next-tools" aria-label="이어서 쓰면 좋은 도구">
+      <h2>이어서 쓰면 좋은 도구</h2>
+      <div class="next-list">
+        {next.map(({ tool: t, why }) => (
+          <a class="next-item" href={`/tools/${t.slug}/`}>
+            <strong>{t.title} <span aria-hidden="true">→</span></strong>
+            <small>{why}</small>
+          </a>
+        ))}
+      </div>
+    </nav>
+  )}
 
   <AdSlot />
 

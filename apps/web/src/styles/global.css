@@ -328,3 +328,13 @@ summary { cursor: pointer; font-weight: 600; }
 .guide-item strong { display: block; font-size: 1.05rem; line-height: 1.45; }
 .guide-item span { display: block; color: var(--text-soft); font-size: .93rem; line-height: 1.6; margin-top: 4px; }
 .guide-item small { display: block; color: var(--muted); margin-top: 6px; }
+/* 도구 결과 바로 아래 "이어서 쓰면 좋은 도구" (ToolLayout) */
+.next-tools { margin: 14px 0 6px; }
+.next-tools h2 { font-size: .95rem; margin: 0 0 8px; color: var(--text-soft); }
+.next-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.next-item { display: block; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: inherit; text-decoration: none; min-width: 0; }
+.next-item:hover { border-color: var(--accent); }
+.next-item strong { display: block; font-size: .97rem; line-height: 1.4; }
+.next-item strong span { color: var(--accent); }
+.next-item small { display: block; color: var(--muted); font-size: .86rem; line-height: 1.5; margin-top: 3px; }
+@media (max-width: 560px) { .next-list { grid-template-columns: 1fr; } }

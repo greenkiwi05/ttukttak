@@ -37,6 +37,7 @@ apps/
     src/scripts/search.ts       도구 검색 (단축키 / · Ctrl+K, 초성 검색). 로직은 src/lib/search.js
     src/pages/category/[key].astro  카테고리 페이지 (tools.js의 CATEGORIES에서 자동 생성)
     src/data/categoryIntro.js       카테고리 페이지 소개글 (상황별 도구 안내·알아 두면 좋은 점). 도구를 추가하면 여기에도 넣는다 (테스트가 검사)
+    src/data/nextTools.js           도구 결과 바로 아래 "이어서 쓰면 좋은 도구" (도구마다 2개). 도구를 추가하면 여기에도 넣는다 (테스트가 검사)
     src/components/tools/*.vue    도구별 UI
     src/lib/*.js              도구별 순수 로직
     src/pages/tools/{slug}.astro  도구 페이지
