@@ -54,7 +54,7 @@ export const NEXT_TOOLS = {
   'driver-license-photo': [['id-photo', '여권·반명함 사진도 만들어요'], ['image-compress', '제출 용량에 맞춰 줄여요']],
   'us-visa-photo': [['id-photo', '여권사진 규격도 맞춰요'], ['name-romanize', '서류에 쓸 영문 이름을 확인해요']],
   'id-photo': [['image-compress', '제출 용량에 맞춰 줄여요'], ['name-romanize', '여권에 쓸 영문 이름을 확인해요']],
-  'image-to-text': [['char-count', '꺼낸 글의 글자수를 세요'], ['pdf-to-jpg', 'PDF 페이지를 사진으로 바꿔요']],
+  'image-to-text': [['text-cleaner', '뽑은 글의 줄바꿈·공백을 정리해요'], ['char-count', '꺼낸 글의 글자수를 세요']],
   'image-merge': [['image-compress', '합친 사진의 용량을 줄여요'], ['jpg-to-pdf', '사진을 PDF로 묶어요']],
   'id-watermark': [['exif-remove', '사진 속 위치정보를 지워요'], ['pdf-password', 'PDF로 보낸다면 비밀번호를 걸어요']],
   'photo-mosaic': [['exif-remove', '다른 사진의 위치정보도 지워요'], ['id-watermark', '신분증 사본에 워터마크를 넣어요']],
@@ -62,6 +62,7 @@ export const NEXT_TOOLS = {
   // 글자·문구
   'char-count': [['neis-byte', '생기부 바이트 수를 세요'], ['word-count', '영어 단어 수를 세요']],
   'korean-english-typo': [['char-count', '바꾼 글의 글자수를 세요'], ['keyboard-test', '키보드가 제대로 눌리는지 확인해요']],
+  'text-cleaner': [['char-count', '정리한 글의 글자수를 세요'], ['image-to-text', '사진 속 글자를 텍스트로 꺼내요']],
   'neis-byte': [['char-count', '공백 포함·제외 글자수를 세요'], ['image-to-text', '사진 속 글을 텍스트로 꺼내요']],
   'word-count': [['char-count', '한글 글자수를 세요'], ['image-to-text', '사진 속 영어 지문을 텍스트로 꺼내요']],
   'qr-scan': [['qr-code', '내 QR코드를 만들어요'], ['image-to-text', '사진 속 글자를 텍스트로 꺼내요']],
