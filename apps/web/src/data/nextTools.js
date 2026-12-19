@@ -73,7 +73,9 @@ export const NEXT_TOOLS = {
   'webcam-test': [['mic-test', '마이크도 함께 확인해요'], ['speaker-test', '스피커 좌우 소리도 확인해요']],
   'mic-test': [['webcam-test', '카메라도 함께 확인해요'], ['speaker-test', '스피커·이어폰 좌우를 확인해요']],
   'speaker-test': [['mic-test', '이어폰 마이크도 확인해요'], ['dead-pixel-test', '모니터 불량화소를 확인해요']],
-  'dead-pixel-test': [['webcam-test', '노트북 카메라도 확인해요'], ['speaker-test', '스피커 좌우 소리도 확인해요']],
+  'dead-pixel-test': [['keyboard-test', '키보드 입력도 확인해요'], ['mouse-test', '마우스 더블클릭도 확인해요']],
+  'keyboard-test': [['mouse-test', '마우스 클릭도 확인해요'], ['dead-pixel-test', '모니터 불량화소를 확인해요']],
+  'mouse-test': [['keyboard-test', '키보드 입력도 확인해요'], ['dead-pixel-test', '모니터 불량화소를 확인해요']],
   // 뽑기·게임
   'what-to-eat': [['wheel', '후보를 넣고 돌림판으로 정해요'], ['dutch-pay', '밥값을 나눠 계산해요']],
   ladder: [['random-pick', '당첨자 뽑기·팀 나누기를 해요'], ['wheel', '돌림판으로 하나를 골라요']],
