@@ -54,3 +54,47 @@ export function tidy(text) {
 
 /** 줄바꿈(엔터) 수 */
 export const enterCount = (text) => (norm(text).match(/\n/g) ?? []).length;
+
+// ── 여러 명 한꺼번에 세기 ──
+
+/** 엑셀 열 붙여넣기: 줄바꿈이 든 칸은 "..."로 감싸져 오고 안의 "는 ""로 바뀐다 */
+function excelCells(t) {
+  const out = [];
+  let i = 0;
+  while (i <= t.length) {
+    let cell = null, end = -1;
+    if (t[i] === '"') {
+      // 따옴표로 감싼 칸인지 확인 (닫는 따옴표 뒤가 줄 끝이고, 안에 줄바꿈이 있을 때만)
+      let j = i + 1, s = '';
+      for (; j < t.length; j++) {
+        if (t[j] === '"') { if (t[j + 1] === '"') { s += '"'; j++; continue; } break; }
+        s += t[j];
+      }
+      if (j < t.length && (t[j + 1] === '\n' || j + 1 === t.length) && s.includes('\n')) { cell = s; end = j + 1; }
+    }
+    if (cell === null) { end = t.indexOf('\n', i); if (end < 0) end = t.length; cell = t.slice(i, end); }
+    out.push(cell);
+    i = end + 1;
+  }
+  return out;
+}
+
+/**
+ * 여러 명의 글 나누기.
+ * mode 'blank': 빈 줄로 구분 (한 사람 글 안의 줄바꿈은 그대로)
+ * mode 'line' : 한 줄에 한 명 (엑셀 열을 복사해 붙여 넣은 경우, 줄바꿈이 든 칸도 한 명으로)
+ */
+export function splitEntries(text, mode = 'blank') {
+  const t = norm(text);
+  const parts = mode === 'line' ? excelCells(t) : t.split(/\n[ \t　]*\n/);
+  return parts.map((s) => s.replace(/^\n+|\n+$/g, '')).filter((s) => s.trim());
+}
+
+/** 글마다 바이트·초과 여부 (limit 0이면 초과 판단 안 함) */
+export function checkEntries(entries, limit = 0) {
+  return entries.map((text, i) => {
+    const bytes = neisBytes(text);
+    const g = graphemes(text.replace(/\s+/g, ' ').trim());
+    return { no: i + 1, text, bytes, over: limit > 0 ? bytes - limit : 0, preview: g.length > 18 ? g.slice(0, 18).join('') + '…' : g.join('') };
+  });
+}

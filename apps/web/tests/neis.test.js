@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { neisBytes, cutToBytes, bytesForHangul, hangulForBytes, unusualChars, tidy, enterCount } from '../src/lib/neis.js';
+import { neisBytes, cutToBytes, bytesForHangul, hangulForBytes, unusualChars, tidy, enterCount, splitEntries, checkEntries } from '../src/lib/neis.js';
 import { countText } from '../src/lib/charCount.js';
 
 test('나이스 기준: 한글 3, 영문·숫자·공백 1, 엔터 1', () => {
@@ -40,4 +40,23 @@ test('한글·영문과 바이트가 다른 글자 찾기', () => {
 test('붙여 넣은 글 정리', () => {
   assert.equal(tidy('  첫 줄   입니다.  \r\n\r\n\r\n\r\n둘째 줄\t\t끝  '), '첫 줄 입니다.\n\n둘째 줄 끝');
   assert.equal(enterCount('a\r\nb\nc'), 2);
+});
+
+test('여러 명: 빈 줄로 나누기', () => {
+  const t = '첫째 학생 글\n둘째 줄\r\n\r\n둘째 학생\n  \n\n\n셋째 학생\n';
+  assert.deepEqual(splitEntries(t, 'blank'), ['첫째 학생 글\n둘째 줄', '둘째 학생', '셋째 학생']);
+  assert.deepEqual(splitEntries('', 'blank'), []);
+});
+
+test('여러 명: 엑셀 열 붙여넣기 (줄바꿈 든 칸은 따옴표)', () => {
+  const t = '가나다\n"첫 줄\n둘째 줄에 ""인용"" 있음"\n\n"따옴표로 시작"하는 글\n마지막';
+  assert.deepEqual(splitEntries(t, 'line'), ['가나다', '첫 줄\n둘째 줄에 "인용" 있음', '"따옴표로 시작"하는 글', '마지막']);
+  assert.deepEqual(splitEntries('"닫히지 않은\n글', 'line'), ['"닫히지 않은', '글']);
+});
+
+test('여러 명: 바이트와 초과', () => {
+  const r = checkEntries(['가나다', 'abcd', '가'.repeat(30)], 6);
+  assert.deepEqual(r.map((x) => [x.no, x.bytes, x.over]), [[1, 9, 3], [2, 4, -2], [3, 90, 84]]);
+  assert.equal(r[2].preview, '가'.repeat(18) + '…');
+  assert.equal(checkEntries(['가'], 0)[0].over, 0);
 });

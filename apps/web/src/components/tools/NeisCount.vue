@@ -2,7 +2,7 @@
 // 나이스(생활기록부) 바이트 계산 UI. 로직은 src/lib/neis.js. 항목별 제한은 해마다 바뀌어서 선생님이 직접 넣는다.
 // 입력한 글은 저장하지도, 보내지도 않는다 (제한값만 이 기기에 기억).
 import { ref, computed, watch, onMounted } from 'vue';
-import { neisBytes, cutToBytes, bytesForHangul, hangulForBytes, unusualChars, tidy, enterCount } from '../../lib/neis.js';
+import { neisBytes, cutToBytes, bytesForHangul, hangulForBytes, unusualChars, tidy, enterCount, splitEntries, checkEntries } from '../../lib/neis.js';
 import { countText } from '../../lib/charCount.js';
 
 const KEY = 'ttukttak:neis';
@@ -10,6 +10,12 @@ const text = ref('');
 const limitIn = ref<number | ''>('');
 const unit = ref<'char' | 'byte'>('char'); // 제한을 한글 글자 수로 넣을지, 바이트로 넣을지
 const loaded = ref(false);
+const mode = ref<'one' | 'many'>('one'); // 한 명씩 / 여러 명 한꺼번에
+const many = ref('');
+const split = ref<'blank' | 'line'>('blank');
+const onlyOver = ref(false);
+const PH_BLANK = ['첫째 학생 글', '', '둘째 학생 글', '', '셋째 학생 글'].join('\n');
+const PH_LINE = ['엑셀에서 세특 열을 복사해 붙여 넣으세요.', '한 줄(한 칸)이 한 명이에요.'].join('\n');
 const PRESETS = [300, 500, 700, 1000]; // 숫자만 (항목 이름과 짝짓지 않음)
 
 onMounted(() => {
@@ -30,11 +36,21 @@ const over = computed(() => (limit.value ? bytes.value - limit.value : 0));
 const pct = computed(() => (limit.value ? Math.min(100, (bytes.value / limit.value) * 100) : 0));
 const odd = computed(() => unusualChars(text.value).slice(0, 8));
 const fmt = (n: number) => n.toLocaleString('ko-KR');
+const rows = computed(() => checkEntries(splitEntries(many.value, split.value), limit.value));
+const overRows = computed(() => rows.value.filter((r) => r.over > 0));
+const shownRows = computed(() => (onlyOver.value ? overRows.value : rows.value));
+function edit(t: string) { text.value = t; mode.value = 'one'; }
 function cut() { text.value = cutToBytes(text.value, limit.value); }
 function clean() { text.value = tidy(text.value); }
 </script>
 
 <template>
+  <div class="chips" role="tablist" style="margin: 0 0 12px">
+    <button type="button" class="chip" role="tab" :aria-selected="mode === 'one'" :class="{ on: mode === 'one' }" @click="mode = 'one'">한 명씩</button>
+    <button type="button" class="chip" role="tab" :aria-selected="mode === 'many'" :class="{ on: mode === 'many' }" @click="mode = 'many'">여러 명 한꺼번에</button>
+  </div>
+
+  <template v-if="mode === 'one'">
   <div class="field">
     <label for="neis-txt">생활기록부에 넣을 글</label>
     <textarea id="neis-txt" v-model="text" rows="9" class="textarea" placeholder="한글 문서 등에서 쓴 글을 붙여 넣으세요."></textarea>
@@ -60,6 +76,45 @@ function clean() { text.value = tidy(text.value); }
     <div class="stat"><small>한글로 치면</small><b>{{ fmt(hangulForBytes(bytes)) }}자</b></div>
   </div>
 
+  </template>
+
+  <template v-else>
+    <div class="field">
+      <label for="neis-many">여러 학생의 글 <small class="muted">({{ split === 'blank' ? '학생 사이에 빈 줄 한 줄' : '한 줄에 한 명, 엑셀 열 복사 가능' }})</small></label>
+      <textarea id="neis-many" v-model="many" rows="11" class="textarea" :placeholder="split === 'blank' ? PH_BLANK : PH_LINE"></textarea>
+    </div>
+    <div class="chips">
+      <small class="muted" style="align-self: center">나누는 기준:</small>
+      <button type="button" class="chip" :class="{ on: split === 'blank' }" @click="split = 'blank'">빈 줄로 구분</button>
+      <button type="button" class="chip" :class="{ on: split === 'line' }" @click="split = 'line'">한 줄에 한 명 (엑셀)</button>
+    </div>
+
+    <div class="result" aria-live="polite">
+      <div class="sub">나눠진 글</div>
+      <div class="big">{{ rows.length }}명<small v-if="limit" class="of"> 중 </small><small v-if="limit" :class="overRows.length ? 'bad' : 'okc'" style="font-size: 1.1rem; font-weight: 700">{{ overRows.length ? `${overRows.length}명 초과` : '모두 제한 안' }}</small></div>
+      <p v-if="!limit && rows.length" class="sub" style="margin: 6px 0 0">아래에 입력 제한을 넣으면 초과한 글을 표시해요.</p>
+    </div>
+
+    <template v-if="rows.length">
+      <label v-if="limit" class="check" style="margin-top: 10px"><input v-model="onlyOver" type="checkbox" /> 초과한 글만 보기</label>
+      <div class="table-wrap">
+        <table class="nb">
+          <thead><tr><th>번호</th><th>글 앞부분</th><th>바이트</th><th v-if="limit">남음/초과</th><th></th></tr></thead>
+          <tbody>
+            <tr v-for="r in shownRows" :key="r.no" :class="{ bad: r.over > 0 }">
+              <td>{{ r.no }}</td>
+              <td class="pv">{{ r.preview }}</td>
+              <td class="num">{{ fmt(r.bytes) }}</td>
+              <td v-if="limit" class="num">{{ r.over > 0 ? `${fmt(r.over)} 초과` : `${fmt(-r.over)} 남음` }}</td>
+              <td><button type="button" class="btn-sub sm" @click="edit(r.text)">고치기</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <small class="muted">'고치기'를 누르면 그 글을 '한 명씩' 칸으로 옮겨요. 고친 글은 다시 복사해서 쓰세요.</small>
+    </template>
+  </template>
+
   <div class="field" style="margin-top: 16px">
     <label for="neis-limit">입력 제한 <small class="muted">(기재요령에서 확인한 값)</small></label>
     <div class="lim">
@@ -75,15 +130,18 @@ function clean() { text.value = tidy(text.value); }
     <small class="muted">'500자'처럼 글자 수로 정해진 항목은 한글 기준이라 바이트로는 3배예요.</small>
   </div>
 
-  <div v-if="odd.length" class="notice">
+  <div v-if="mode === 'one' && odd.length" class="notice">
     한글·영문과 바이트 수가 다른 글자가 있어요:
     <span v-for="o in odd" :key="o.ch" class="odd">{{ o.ch }} <small>{{ o.bytes }}B×{{ o.count }}</small></span>
     <br /><small>가운뎃점(·)은 2바이트, 이모지는 4바이트로 세요. 나이스에서 입력되지 않는 글자가 있을 수 있으니 입력 화면에서 확인하세요.</small>
   </div>
 
-  <div style="display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap">
+  <div v-if="mode === 'one'" style="display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap">
     <button type="button" class="btn-sub" @click="clean">띄어쓰기·줄바꿈 정리</button>
     <button type="button" class="btn-sub" @click="text = ''">지우기</button>
+  </div>
+  <div v-else style="display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap">
+    <button type="button" class="btn-sub" @click="many = ''">지우기</button>
   </div>
 </template>
 
@@ -92,5 +150,14 @@ function clean() { text.value = tidy(text.value); }
 .bad { color: #c92a2a; }
 .lim { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .lim input { flex: 1 1 140px; min-width: 0; }
+.okc { color: #2b8a3e; }
+.table-wrap { overflow-x: auto; margin: 10px 0 6px; }
+.nb { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.nb th, .nb td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.nb th { color: var(--muted); font-weight: 600; }
+.nb .pv { white-space: normal; word-break: keep-all; min-width: 150px; }
+.nb .num { text-align: right; font-variant-numeric: tabular-nums; }
+.nb tr.bad td { color: #c92a2a; background: #fff5f5; }
+.btn-sub.sm { padding: 4px 10px; font-size: .85rem; }
 .odd { display: inline-block; margin: 2px 6px 2px 0; padding: 1px 8px; border-radius: 8px; background: #fff; border: 1px solid var(--line); }
 </style>
