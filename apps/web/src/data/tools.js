@@ -71,7 +71,7 @@ export const TOOLS = [
   // 사진
   { slug: 'driver-license-photo', title: '운전면허증 사진 규격 (3.5×4.5cm)', short: '운전면허 갱신·재발급 사진 3.5×4.5cm로 자르기', keywords: '운전면허 사진, 운전면허증 사진 규격, 운전면허 갱신 사진, 면허증 사진, 적성검사 사진, 운전면허 사진 크기, 3.5x4.5', category: 'photo', status: 'live' },
   { slug: 'us-visa-photo', title: '미국 비자 사진 규격 (2×2인치)', short: 'DS-160 비자 사진 600×600px 정사각형으로', keywords: '미국 비자 사진, 미국비자사진규격, ds-160 사진, 2x2 사진, 비자 사진 크기, 미국 여권 사진, esta 사진', category: 'photo', status: 'live' },
-  { slug: 'id-photo', title: '여권사진 규격 맞추기 (증명사진)', short: '여권·주민등록증·운전면허·반명함 사이즈로 자르기', keywords: '증명사진, 여권사진, 반명함, 이력서 사진, 사진 규격, 운전면허 사진, 민증 사진, 여권사진 규격, 여권사진 사이즈, 증명사진 규격, 증명사진 사이즈, 반명함 사이즈', category: 'photo', status: 'live' },
+  { slug: 'id-photo', title: '여권사진 규격 맞추기 (증명사진)', short: '여권·주민등록증·운전면허·반명함 사이즈로 자르기', keywords: '증명사진, 여권사진, 반명함, 이력서 사진, 사진 규격, 운전면허 사진, 민증 사진, 여권사진 규격, 여권사진 사이즈, 증명사진 규격, 증명사진 사이즈, 반명함 사이즈, 반명함 여권사진, 여권사진 해상도, 여권사진 사이즈 변경, 운전면허증 사진 규격', category: 'photo', status: 'live' },
   { slug: 'image-to-text', title: '사진 글자 추출 (이미지 텍스트 변환)', short: '사진·캡처 속 글자를 텍스트로, 서버 업로드 없이', keywords: '이미지 텍스트 추출, 사진 글자 추출, ocr, 글자 인식, 캡처 글자 복사, 텍스트 변환, 이미지 글자 복사', category: 'photo', status: 'live' },
   { slug: 'image-merge', title: '사진 합치기', short: '여러 장을 세로·가로로 한 장에 이어 붙이기', keywords: '사진 합치기, 이미지 합치기, 캡처 이어붙이기, 사진 붙이기', category: 'photo', status: 'live' },
   { slug: 'id-watermark', title: '신분증 사본 워터마크 (사진에 글자 넣기)', short: '사본에 제출처·용도 워터마크, 서버 업로드 없이', keywords: '신분증 워터마크, 신분증 사본 워터마크, 통장 사본 워터마크, 사진 워터마크 넣기, 워터마크 만들기, 사진에 글자 넣기, 그 외 사용 금지, 용도 외 사용 금지, 신분증 사본, 제출용', category: 'photo', status: 'live' },
