@@ -81,9 +81,9 @@ function opts(rand: () => number, tries: number) {
   return { names: n, seats: seats.value, locks: locks.value, front: parseNames(frontText.value), frontRows: frontRows.value, apart: parseGroups(apartText.value, n), fillFront: fillFront.value, rand, tries };
 }
 // 섞는 연출: 빠르게 / 두근두근(점점 느려짐) / 한 자리씩 공개
-const SPEEDS = [['fast', '빠르게'], ['normal', '두근두근'], ['reveal', '한 자리씩 공개']] as const;
+const SPEEDS = [['reveal', '한 자리씩 공개'], ['normal', '두근두근'], ['fast', '빠르게']] as const;
 type Speed = (typeof SPEEDS)[number][0];
-const speed = ref<Speed>('normal');
+const speed = ref<Speed>('reveal'); // 기본: 한 자리씩 공개
 const hidden = ref<string[]>([]); // 아직 공개 안 한 자리
 let finish: (() => void) | null = null;
 function stopTimers() { clearTimeout(rollTimer); rollTimer = 0; }
