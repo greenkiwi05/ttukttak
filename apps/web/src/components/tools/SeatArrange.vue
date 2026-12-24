@@ -13,7 +13,6 @@ const cols = ref(6);
 const pair = ref(true); // 두 칸씩 붙은 책상 (짝)
 const fillFront = ref(true); // 남는 자리는 뒤쪽으로
 const off = ref<string[]>([]); // 쓰지 않는 자리
-const editOff = ref(false);
 const frontText = ref('');
 const frontRows = ref(1);
 const apartText = ref('');
@@ -54,10 +53,28 @@ const gridCols = computed(() => showC.value.map((c, k) => (pair.value && k > 0 &
 const aisleBefore = (c: number, k: number) => pair.value && k > 0 && Math.floor(showC.value[k - 1] / 2) !== Math.floor(c / 2);
 
 function fillNumbers() { namesText.value = numberNames(count.value).join('\n'); }
+/** 자리 빼기(✕)·되살리기(+). 앉아 있던 학생은 앞쪽 빈자리로 옮기고, 빈자리가 없으면 알려 준다 */
 function toggleOff(s: string) {
-  off.value = off.value.includes(s) ? off.value.filter((x) => x !== s) : [...off.value, s];
-  const m = { ...map.value }; delete m[s]; map.value = m;
+  warn.value = ''; picked.value = null;
+  if (off.value.includes(s)) {
+    off.value = off.value.filter((x) => x !== s);
+    // 자리가 모자라 빠졌던 학생이 있으면 되살린 자리에 앉힌다
+    const seated = new Set(Object.values(map.value));
+    const missing = has.value ? names.value.find((n) => !seated.has(n)) : undefined;
+    if (missing) { map.value = { ...map.value, [s]: missing }; warn.value = `${missing} 학생을 되살린 자리에 앉혔어요.`; }
+    return;
+  }
+  off.value = [...off.value, s];
+  const m = { ...map.value };
+  const who = m[s];
+  delete m[s];
   const l = { ...locks.value }; delete l[s]; locks.value = l;
+  if (who) {
+    const empty = seats.value.find((x) => !m[x]);
+    if (empty) { m[empty] = who; warn.value = `${who} 학생은 빈자리로 옮겼어요.`; }
+    else warn.value = `자리가 모자라 ${who} 학생이 빠졌어요. 자리를 되살리거나 다시 섞어 주세요.`;
+  }
+  map.value = m;
 }
 function opts(rand: () => number, tries: number) {
   const n = names.value;
@@ -71,7 +88,7 @@ const hidden = ref<string[]>([]); // 아직 공개 안 한 자리
 let finish: (() => void) | null = null;
 function stopTimers() { clearTimeout(rollTimer); rollTimer = 0; }
 function run() {
-  msg.value = ''; warn.value = ''; picked.value = null; editOff.value = false;
+  msg.value = ''; warn.value = ''; picked.value = null;
   const n = names.value.length;
   if (!n) { msg.value = '학생 명단을 넣거나 번호로 채워 주세요.'; return; }
   const r = arrange(opts(cryptoRand, 3000));
@@ -114,8 +131,7 @@ function run() {
 }
 function skip() { finish?.(); }
 function clickSeat(s: string) {
-  if (editOff.value) return toggleOff(s);
-  if (!has.value || rolling.value) return;
+  if (!has.value || rolling.value || off.value.includes(s)) return;
   if (picked.value === null) { picked.value = s; return; }
   if (picked.value !== s) {
     if (locks.value[picked.value] || locks.value[s]) { warn.value = '고정한 자리는 바꿀 수 없어요. 🔒를 눌러 고정을 풀어 주세요.'; picked.value = null; return; }
@@ -207,12 +223,10 @@ function print() { window.print(); }
   <div class="chips" style="margin-top: 10px">
     <button v-if="rolling" type="button" class="btn" style="width: auto; padding: 12px 26px" @click="skip">⏩ 바로 결과 보기</button>
     <button v-else type="button" class="btn" style="width: auto; padding: 12px 26px" @click="run">{{ has ? '🔀 다시 섞기' : '🔀 자리 배치하기' }}</button>
-    <button type="button" class="btn-sub" :class="{ on: editOff }" @click="editOff = !editOff; picked = null">{{ editOff ? '✔ 빈자리 정하기 끝' : '빈자리 정하기' }}</button>
   </div>
   <p v-if="msg" class="error" role="alert">{{ msg }}</p>
-  <p v-if="editOff" class="notice">쓰지 않는 자리를 눌러 빈자리로 만들어요. 다시 누르면 되살아나요. 교실 모양은 이 기기에 기억해요.</p>
 
-  <div class="chart" :class="{ edit: editOff }">
+  <div class="chart">
     <div class="vt chips" style="margin: 0 0 10px">
       <button type="button" class="chip" :class="{ on: view === 'student' }" @click="view = 'student'">학생 쪽에서 보기</button>
       <button type="button" class="chip" :class="{ on: view === 'teacher' }" @click="view = 'teacher'">교탁 쪽에서 보기</button>
@@ -230,7 +244,11 @@ function print() { window.print(); }
               @click="clickSeat(sid(r, c))"
             >
               <span class="nm">{{ off.includes(sid(r, c)) ? '' : hidden.includes(sid(r, c)) ? '?' : map[sid(r, c)] ?? '' }}</span>
-              <span v-if="has && map[sid(r, c)] && !editOff && !rolling" class="lk" role="button" :aria-label="locks[sid(r, c)] ? '고정 풀기' : '이 자리에 고정'" :title="locks[sid(r, c)] ? '고정 풀기' : '이 자리에 고정'" @click.stop="toggleLock(sid(r, c))">{{ locks[sid(r, c)] ? '🔒' : '🔓' }}</span>
+              <template v-if="!rolling">
+                <span v-if="off.includes(sid(r, c))" class="add" role="button" :aria-label="`${r + 1}줄 ${c + 1}칸 자리 되살리기`" title="자리 되살리기" @click.stop="toggleOff(sid(r, c))">＋</span>
+                <span v-else class="xo" role="button" :aria-label="`${r + 1}줄 ${c + 1}칸 빈자리로 빼기`" title="이 자리 빼기 (빈자리)" @click.stop="toggleOff(sid(r, c))">✕</span>
+              </template>
+              <span v-if="has && map[sid(r, c)] && !rolling" class="lk" role="button" :aria-label="locks[sid(r, c)] ? '고정 풀기' : '이 자리에 고정'" :title="locks[sid(r, c)] ? '고정 풀기' : '이 자리에 고정'" @click.stop="toggleLock(sid(r, c))">{{ locks[sid(r, c)] ? '🔒' : '🔓' }}</span>
             </button>
           </template>
         </template>
@@ -263,8 +281,10 @@ function print() { window.print(); }
 .seat.pick { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232, 89, 12, .25); }
 .seat.lock { border-color: #868e96; }
 .seat.off { background: transparent; border-style: dashed; border-color: #dee2e6; cursor: default; }
-.chart.edit .seat { cursor: pointer; }
-.chart.edit .seat.off { background: repeating-linear-gradient(45deg, #f1f3f5, #f1f3f5 6px, #fff 6px, #fff 12px); }
+.xo { position: absolute; top: 1px; left: 4px; font-size: .68rem; color: #adb5bd; cursor: pointer; padding: 0 2px; line-height: 1.2; }
+.xo:hover { color: #c92a2a; }
+.add { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #adb5bd; font-size: 1.2rem; cursor: pointer; }
+.add:hover { color: var(--accent); }
 .nm { display: block; font-size: clamp(.8rem, 2.6vw, 1rem); }
 .lk { position: absolute; top: 1px; right: 3px; font-size: .7rem; opacity: .55; cursor: pointer; }
 .seat.lock .lk { opacity: 1; }
