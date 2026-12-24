@@ -11,11 +11,13 @@ const limitIn = ref<number | ''>('');
 const unit = ref<'char' | 'byte'>('char'); // 제한을 한글 글자 수로 넣을지, 바이트로 넣을지
 const loaded = ref(false);
 const mode = ref<'one' | 'many'>('one'); // 한 명씩 / 여러 명 한꺼번에
-const many = ref('');
-const split = ref<'blank' | 'line'>('blank');
+const boxes = ref<string[]>(['', '', '']); // 학생마다 입력 칸 하나
+const bulk = ref(''); // 한꺼번에 붙여 넣기 (칸으로 나눠 넣음)
+const bulkOpen = ref(false);
+const split = ref<'blank' | 'line'>('line');
 const onlyOver = ref(false);
 const PH_BLANK = ['첫째 학생 글', '', '둘째 학생 글', '', '셋째 학생 글'].join('\n');
-const PH_LINE = ['엑셀에서 세특 열을 복사해 붙여 넣으세요.', '한 줄(한 칸)이 한 명이에요.'].join('\n');
+const PH_LINE = ['엑셀에서 세특 열을 복사해 붙여 넣으세요.', '한 칸이 한 명이에요.'].join('\n');
 const PRESETS = [300, 500, 700, 1000]; // 숫자만 (항목 이름과 짝짓지 않음)
 
 onMounted(() => {
@@ -36,10 +38,23 @@ const over = computed(() => (limit.value ? bytes.value - limit.value : 0));
 const pct = computed(() => (limit.value ? Math.min(100, (bytes.value / limit.value) * 100) : 0));
 const odd = computed(() => unusualChars(text.value).slice(0, 8));
 const fmt = (n: number) => n.toLocaleString('ko-KR');
-const rows = computed(() => checkEntries(splitEntries(many.value, split.value), limit.value));
+const rows = computed(() => checkEntries(boxes.value, limit.value));
+const filled = computed(() => rows.value.filter((r) => r.text.trim()).length);
 const overRows = computed(() => rows.value.filter((r) => r.over > 0));
 const shownRows = computed(() => (onlyOver.value ? overRows.value : rows.value));
-function edit(t: string) { text.value = t; mode.value = 'one'; }
+const bulkCount = computed(() => splitEntries(bulk.value, split.value).length);
+function addBox() { boxes.value.push(''); }
+function removeBox(i: number) { boxes.value.splice(i, 1); if (!boxes.value.length) boxes.value.push(''); }
+function cutBox(i: number) { boxes.value[i] = cutToBytes(boxes.value[i], limit.value); }
+function tidyBox(i: number) { boxes.value[i] = tidy(boxes.value[i]); }
+function clearAll() { boxes.value = ['', '', '']; onlyOver.value = false; }
+/** 붙여 넣은 글을 나눠서 빈 칸부터 채우고, 모자라면 칸을 늘린다 */
+function distribute() {
+  const parts = splitEntries(bulk.value, split.value);
+  if (!parts.length) return;
+  boxes.value = [...boxes.value.filter((b) => b.trim()), ...parts];
+  bulk.value = ''; bulkOpen.value = false;
+}
 function cut() { text.value = cutToBytes(text.value, limit.value); }
 function clean() { text.value = tidy(text.value); }
 </script>
@@ -79,40 +94,45 @@ function clean() { text.value = tidy(text.value); }
   </template>
 
   <template v-else>
-    <div class="field">
-      <label for="neis-many">여러 학생의 글 <small class="muted">({{ split === 'blank' ? '학생 사이에 빈 줄 한 줄' : '한 줄에 한 명, 엑셀 열 복사 가능' }})</small></label>
-      <textarea id="neis-many" v-model="many" rows="11" class="textarea" :placeholder="split === 'blank' ? PH_BLANK : PH_LINE"></textarea>
-    </div>
-    <div class="chips">
-      <small class="muted" style="align-self: center">나누는 기준:</small>
-      <button type="button" class="chip" :class="{ on: split === 'blank' }" @click="split = 'blank'">빈 줄로 구분</button>
-      <button type="button" class="chip" :class="{ on: split === 'line' }" @click="split = 'line'">한 줄에 한 명 (엑셀)</button>
+    <div class="result" aria-live="polite" style="margin-top: 0">
+      <div class="sub">학생별 확인<template v-if="limit"> · 제한 {{ fmt(limit) }}바이트</template></div>
+      <div class="big">{{ filled }}명<small v-if="limit && filled" class="of"> 중 </small><small v-if="limit && filled" :class="overRows.length ? 'bad' : 'okc'" style="font-size: 1.1rem; font-weight: 700">{{ overRows.length ? `${overRows.length}명 초과` : '모두 제한 안' }}</small></div>
+      <p v-if="!limit" class="sub" style="margin: 6px 0 0">아래 '입력 제한'에 값을 넣으면 칸마다 남은 바이트와 초과분을 보여 줘요.</p>
     </div>
 
-    <div class="result" aria-live="polite">
-      <div class="sub">나눠진 글</div>
-      <div class="big">{{ rows.length }}명<small v-if="limit" class="of"> 중 </small><small v-if="limit" :class="overRows.length ? 'bad' : 'okc'" style="font-size: 1.1rem; font-weight: 700">{{ overRows.length ? `${overRows.length}명 초과` : '모두 제한 안' }}</small></div>
-      <p v-if="!limit && rows.length" class="sub" style="margin: 6px 0 0">아래에 입력 제한을 넣으면 초과한 글을 표시해요.</p>
+    <div class="chips" style="margin-top: 10px">
+      <button type="button" class="btn-sub" @click="bulkOpen = !bulkOpen">{{ bulkOpen ? '붙여 넣기 닫기' : '📋 엑셀·한글 문서에서 한꺼번에 붙여 넣기' }}</button>
+      <label v-if="limit && overRows.length" class="check" style="margin: 0 0 0 4px"><input v-model="onlyOver" type="checkbox" /> 초과한 칸만 보기</label>
     </div>
-
-    <template v-if="rows.length">
-      <label v-if="limit" class="check" style="margin-top: 10px"><input v-model="onlyOver" type="checkbox" /> 초과한 글만 보기</label>
-      <div class="table-wrap">
-        <table class="nb">
-          <thead><tr><th>번호</th><th>글 앞부분</th><th>바이트</th><th v-if="limit">남음/초과</th><th></th></tr></thead>
-          <tbody>
-            <tr v-for="r in shownRows" :key="r.no" :class="{ bad: r.over > 0 }">
-              <td>{{ r.no }}</td>
-              <td class="pv">{{ r.preview }}</td>
-              <td class="num">{{ fmt(r.bytes) }}</td>
-              <td v-if="limit" class="num">{{ r.over > 0 ? `${fmt(r.over)} 초과` : `${fmt(-r.over)} 남음` }}</td>
-              <td><button type="button" class="btn-sub sm" @click="edit(r.text)">고치기</button></td>
-            </tr>
-          </tbody>
-        </table>
+    <div v-if="bulkOpen" class="bulk">
+      <div class="chips" style="margin-top: 0">
+        <small class="muted" style="align-self: center">나누는 기준:</small>
+        <button type="button" class="chip" :class="{ on: split === 'line' }" @click="split = 'line'">엑셀 열 (한 칸에 한 명)</button>
+        <button type="button" class="chip" :class="{ on: split === 'blank' }" @click="split = 'blank'">빈 줄로 구분</button>
       </div>
-      <small class="muted">'고치기'를 누르면 그 글을 '한 명씩' 칸으로 옮겨요. 고친 글은 다시 복사해서 쓰세요.</small>
-    </template>
+      <textarea v-model="bulk" rows="6" class="textarea" style="margin-top: 8px" :placeholder="split === 'blank' ? PH_BLANK : PH_LINE" aria-label="한꺼번에 붙여 넣기"></textarea>
+      <button type="button" class="btn" style="margin-top: 8px" :disabled="!bulkCount" @click="distribute">{{ bulkCount ? `${bulkCount}명으로 나눠서 칸에 넣기` : '글을 붙여 넣어 주세요' }}</button>
+    </div>
+
+    <div class="boxes">
+      <div v-for="r in shownRows" :key="r.no" class="box" :class="{ bad: r.over > 0 }">
+        <div class="box-h">
+          <label :for="`neis-b${r.no}`"><b>{{ r.no }}번</b></label>
+          <span class="num">{{ fmt(r.bytes) }}<template v-if="limit"> / {{ fmt(limit) }}</template> 바이트</span>
+          <span v-if="limit && r.text.trim()" class="st">{{ r.over > 0 ? `${fmt(r.over)} 초과` : `${fmt(-r.over)} 남음` }}</span>
+          <button type="button" class="x" :aria-label="`${r.no}번 칸 삭제`" @click="removeBox(r.no - 1)">✕</button>
+        </div>
+        <textarea :id="`neis-b${r.no}`" v-model="boxes[r.no - 1]" rows="4" class="textarea" :placeholder="`${r.no}번 학생 글`"></textarea>
+        <div v-if="r.text.trim()" class="box-a">
+          <button v-if="r.over > 0" type="button" class="btn-sub sm" @click="cutBox(r.no - 1)">제한에 맞게 끝부분 자르기</button>
+          <button type="button" class="btn-sub sm" @click="tidyBox(r.no - 1)">띄어쓰기 정리</button>
+        </div>
+      </div>
+    </div>
+    <div class="chips" style="margin-top: 10px">
+      <button type="button" class="btn-sub" @click="addBox">+ 칸 추가</button>
+      <button type="button" class="btn-sub" @click="clearAll">모두 지우기</button>
+    </div>
   </template>
 
   <div class="field" style="margin-top: 16px">
@@ -140,9 +160,6 @@ function clean() { text.value = tidy(text.value); }
     <button type="button" class="btn-sub" @click="clean">띄어쓰기·줄바꿈 정리</button>
     <button type="button" class="btn-sub" @click="text = ''">지우기</button>
   </div>
-  <div v-else style="display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap">
-    <button type="button" class="btn-sub" @click="many = ''">지우기</button>
-  </div>
 </template>
 
 <style scoped>
@@ -151,13 +168,17 @@ function clean() { text.value = tidy(text.value); }
 .lim { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .lim input { flex: 1 1 140px; min-width: 0; }
 .okc { color: #2b8a3e; }
-.table-wrap { overflow-x: auto; margin: 10px 0 6px; }
-.nb { width: 100%; border-collapse: collapse; font-size: .95rem; }
-.nb th, .nb td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-.nb th { color: var(--muted); font-weight: 600; }
-.nb .pv { white-space: normal; word-break: keep-all; min-width: 150px; }
-.nb .num { text-align: right; font-variant-numeric: tabular-nums; }
-.nb tr.bad td { color: #c92a2a; background: #fff5f5; }
+.bulk { margin-top: 10px; padding: 12px; border-radius: 14px; background: #f8f9fa; }
+.boxes { display: grid; gap: 10px; margin-top: 12px; }
+.box { padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 14px; }
+.box.bad { border-color: #ffa8a8; background: #fff5f5; }
+.box-h { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: .95rem; }
+.box-h .num { color: var(--text-soft); font-variant-numeric: tabular-nums; }
+.box-h .st { font-weight: 700; color: #2b8a3e; }
+.box.bad .st, .box.bad .num { color: #c92a2a; }
+.box-h .x { margin-left: auto; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; }
+.box .textarea { min-height: 0; }
+.box-a { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 .btn-sub.sm { padding: 4px 10px; font-size: .85rem; }
 .odd { display: inline-block; margin: 2px 6px 2px 0; padding: 1px 8px; border-radius: 8px; background: #fff; border: 1px solid var(--line); }
 </style>
