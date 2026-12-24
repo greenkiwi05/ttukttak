@@ -98,3 +98,43 @@ export function checkEntries(entries, limit = 0) {
     return { no: i + 1, text, bytes, over: limit > 0 ? bytes - limit : 0, preview: g.length > 18 ? g.slice(0, 18).join('') + '…' : g.join('') };
   });
 }
+
+// ── 엑셀 파일에서 가져오기 ──
+const glen = (s) => graphemes(String(s ?? '').trim()).length;
+
+/**
+ * 표(행 목록)에서 생기부 글이 든 열·이름 열·제목 줄 여부를 짐작한다. 양식이 제각각이라 사용자가 바꿀 수 있게 기본값만 낸다.
+ * @param {string[][]} rows
+ * @returns {{ header: boolean, text: number, label: number }} label -1이면 없음
+ */
+export function guessColumns(rows) {
+  const width = Math.max(0, ...rows.map((r) => r.length));
+  if (!width) return { header: false, text: 0, label: -1 };
+  const body = rows.slice(1).filter((r) => r.some((c) => String(c).trim()));
+  const avg = (i, list) => { const v = list.map((r) => glen(r[i])).filter((n) => n > 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+  let text = 0;
+  for (let i = 1; i < width; i++) if (avg(i, body.length ? body : rows) > avg(text, body.length ? body : rows)) text = i;
+  const first = rows[0] ?? [];
+  const textAvg = avg(text, body);
+  // 첫 줄이 모두 짧은 글이고, 글 열 첫 칸이 아래 글보다 훨씬 짧으면 제목 줄
+  const header = body.length > 0 && first.some((c) => String(c).trim()) && first.every((c) => glen(c) <= 20 && !/^\d+(\.\d+)?$/.test(String(c).trim())) && glen(first[text]) * 3 < textAvg;
+  let label = -1;
+  if (header) label = first.findIndex((c, i) => i !== text && /이름|성명|학생/.test(String(c)));
+  if (label < 0 && header) label = first.findIndex((c, i) => i !== text && /번호|번/.test(String(c)));
+  return { header, text, label };
+}
+
+/**
+ * 고른 열에서 학생별 글 꺼내기 (글이 빈 줄은 뺀다)
+ * @returns {{ row: number, label: string, text: string }[]} row: 원래 표의 행 번호(0부터)
+ */
+export function pickColumn(rows, { header, text, label }) {
+  const out = [];
+  rows.forEach((r, i) => {
+    if (header && i === 0) return;
+    const t = String(r[text] ?? '').replace(/\r\n?/g, '\n').replace(/^\n+|\n+$/g, '');
+    if (!t.trim()) return;
+    out.push({ row: i, label: label >= 0 ? String(r[label] ?? '').trim() : '', text: t });
+  });
+  return out;
+}

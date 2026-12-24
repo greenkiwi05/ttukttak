@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { neisBytes, cutToBytes, bytesForHangul, hangulForBytes, unusualChars, tidy, enterCount, splitEntries, checkEntries } from '../src/lib/neis.js';
+import { neisBytes, cutToBytes, bytesForHangul, hangulForBytes, unusualChars, tidy, enterCount, splitEntries, checkEntries, guessColumns, pickColumn } from '../src/lib/neis.js';
 import { countText } from '../src/lib/charCount.js';
 
 test('나이스 기준: 한글 3, 영문·숫자·공백 1, 엔터 1', () => {
@@ -59,4 +59,20 @@ test('여러 명: 바이트와 초과', () => {
   assert.deepEqual(r.map((x) => [x.no, x.bytes, x.over]), [[1, 9, 3], [2, 4, -2], [3, 90, 84]]);
   assert.equal(r[2].preview, '가'.repeat(18) + '…');
   assert.equal(checkEntries(['가'], 0)[0].over, 0);
+});
+
+test('엑셀 표에서 글 열·이름 열·제목 줄 짐작', () => {
+  const rows = [
+    ['번호', '이름', '과목', '세부능력 및 특기사항'],
+    ['1', '김하나', '수학', '수학 탐구 시간에 일상 속 비율 문제를 스스로 찾아 해결 과정을 정리함.'],
+    ['2', '이두리', '수학', ''],
+    ['3', '박세나', '수학', '실험 조건을 꼼꼼하게 기록하고 결과를 다시 확인하는 태도가 돋보임.'],
+  ];
+  assert.deepEqual(guessColumns(rows), { header: true, text: 3, label: 1 });
+  assert.deepEqual(pickColumn(rows, { header: true, text: 3, label: 1 }).map((x) => [x.row, x.label]), [[1, '김하나'], [3, '박세나']]);
+  // 제목 줄 없이 글만 있는 표
+  const plain = [['첫째 학생 글이 여기에 꽤 길게 들어가 있음'], ['둘째 학생 글도 비슷하게 길게 들어가 있음']];
+  assert.deepEqual(guessColumns(plain), { header: false, text: 0, label: -1 });
+  assert.equal(pickColumn(plain, guessColumns(plain)).length, 2);
+  assert.deepEqual(guessColumns([]), { header: false, text: 0, label: -1 });
 });
