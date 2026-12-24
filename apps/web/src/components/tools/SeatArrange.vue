@@ -25,6 +25,7 @@ const msg = ref('');
 const warn = ref('');
 const rolling = ref(false);
 const loaded = ref(false);
+const big = ref(false); // 크게 보기
 let rollTimer = 0;
 
 onMounted(() => {
@@ -39,7 +40,26 @@ watch([rows, cols, pair, off], () => {
 }, { deep: true });
 // 교실 모양이 바뀌면 배치는 새로
 watch([rows, cols], () => { map.value = {}; locks.value = {}; off.value = off.value.filter((s) => { const [r, c] = s.split('-').map(Number); return r < rows.value && c < cols.value; }); });
-onBeforeUnmount(() => clearTimeout(rollTimer));
+onBeforeUnmount(() => { clearTimeout(rollTimer); setBig(false); });
+
+// ── 크게 보기 (교실 TV·프로젝터용) ──
+const chartEl = ref<HTMLElement | null>(null);
+function onKey(e: KeyboardEvent) { if (e.key === 'Escape') setBig(false); }
+function onFs() { if (!document.fullscreenElement && big.value) setBig(false); }
+async function setBig(on: boolean) {
+  if (typeof document === 'undefined') return;
+  big.value = on;
+  document.documentElement.style.overflow = on ? 'hidden' : '';
+  if (on) {
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('fullscreenchange', onFs);
+    try { await chartEl.value?.requestFullscreen?.(); } catch { /* 전체 화면을 못 쓰면 화면 안에서 크게 */ }
+  } else {
+    window.removeEventListener('keydown', onKey);
+    document.removeEventListener('fullscreenchange', onFs);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+}
 
 const names = computed(() => parseNames(namesText.value));
 const seats = computed(() => seatList(rows.value, cols.value, off.value));
@@ -49,7 +69,7 @@ const C = computed(() => Array.from({ length: cols.value }, (_, i) => i));
 // 화면에 그릴 순서: 학생 쪽에서 보면 앞줄이 위(교탁 쪽), 교탁 쪽에서 보면 앞줄이 아래·좌우 반대
 const showR = computed(() => (view.value === 'student' ? R.value : [...R.value].reverse()));
 const showC = computed(() => (view.value === 'student' ? C.value : [...C.value].reverse()));
-const gridCols = computed(() => showC.value.map((c, k) => (pair.value && k > 0 && Math.floor(showC.value[k - 1] / 2) !== Math.floor(c / 2) ? '18px minmax(54px, 1fr)' : 'minmax(54px, 1fr)')).join(' '));
+const gridCols = computed(() => { const cell = big.value ? 'minmax(0, 1fr)' : 'minmax(54px, 1fr)'; const aisle = big.value ? 'min(18px, 2vw)' : '18px'; return showC.value.map((c, k) => (pair.value && k > 0 && Math.floor(showC.value[k - 1] / 2) !== Math.floor(c / 2) ? `${aisle} ${cell}` : cell)).join(' '); });
 const aisleBefore = (c: number, k: number) => pair.value && k > 0 && Math.floor(showC.value[k - 1] / 2) !== Math.floor(c / 2);
 
 function fillNumbers() { namesText.value = numberNames(count.value).join('\n'); }
@@ -226,14 +246,20 @@ function print() { window.print(); }
   </div>
   <p v-if="msg" class="error" role="alert">{{ msg }}</p>
 
-  <div class="chart">
+  <div ref="chartEl" class="chart" :class="{ big }">
     <div class="vt chips" style="margin: 0 0 10px">
       <button type="button" class="chip" :class="{ on: view === 'student' }" @click="view = 'student'">학생 쪽에서 보기</button>
       <button type="button" class="chip" :class="{ on: view === 'teacher' }" @click="view = 'teacher'">교탁 쪽에서 보기</button>
+      <template v-if="big">
+        <button v-if="rolling" type="button" class="chip on" @click="skip">⏩ 바로 결과 보기</button>
+        <button v-else type="button" class="chip on" @click="run">🔀 {{ has ? '다시 섞기' : '자리 배치하기' }}</button>
+        <button type="button" class="chip close" @click="setBig(false)">✕ 닫기</button>
+      </template>
+      <button v-else type="button" class="chip" @click="setBig(true)">📺 크게 보기</button>
     </div>
     <div v-if="view === 'student'" class="desk">교탁</div>
     <div class="grid-wrap">
-      <div class="grid" :style="{ gridTemplateColumns: gridCols }">
+      <div class="grid" :style="{ gridTemplateColumns: gridCols, '--rows': rows, '--cols': cols }">
         <template v-for="r in showR" :key="r">
           <template v-for="(c, k) in showC" :key="`${r}-${c}`">
             <div v-if="aisleBefore(c, k)" class="aisle"></div>
@@ -297,6 +323,20 @@ function print() { window.print(); }
 @keyframes pop { from { transform: scale(1.35); color: var(--accent); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .seat.roll, .seat .nm { animation: none !important; } }
 .btn-sub.on { border-color: var(--accent); color: var(--accent); }
+/* 크게 보기: 화면 전체를 자리표로, 글자는 화면과 칸 수에 맞춰 키움 */
+.chart.big { position: fixed; inset: 0; z-index: 1000; margin: 0; border: 0; border-radius: 0; padding: 2vh 2vw; display: flex; flex-direction: column; background: #fff; }
+.chart.big .vt { justify-content: center; }
+.chart.big .desk { width: min(30vw, 320px); font-size: clamp(1rem, 2.6vh, 2rem); padding: .6vh 0; margin-bottom: 1.6vh; }
+.chart.big > .desk:last-child { margin: 1.6vh auto 0; }
+.chart.big .grid-wrap { flex: 1; min-height: 0; overflow: hidden; }
+.chart.big .grid { height: 100%; grid-template-rows: repeat(var(--rows), 1fr); gap: 1.2vh 1vw; }
+.chart.big .aisle { width: auto; }
+.chart.big .seat { min-height: 0; min-width: 0; padding: 2px; overflow: hidden; border-width: 2px; border-radius: 14px; }
+.chart.big .nm { font-size: min(calc(88vw / var(--cols) * .2), calc(70vh / var(--rows) * .34)); }
+.chart.big .xo, .chart.big .lk, .chart.big .add { display: none; }
+.chart.big .seat.q .nm { font-size: min(calc(88vw / var(--cols) * .26), calc(70vh / var(--rows) * .45)); }
+.chip.close { margin-left: auto; }
+.chart:fullscreen { background: #fff; }
 @media print {
   :global(body *) { visibility: hidden; }
   .chart, .chart * { visibility: visible; }
