@@ -40,7 +40,7 @@ watch([rows, cols, pair, off], () => {
 }, { deep: true });
 // 교실 모양이 바뀌면 배치는 새로
 watch([rows, cols], () => { map.value = {}; locks.value = {}; off.value = off.value.filter((s) => { const [r, c] = s.split('-').map(Number); return r < rows.value && c < cols.value; }); });
-onBeforeUnmount(() => clearInterval(rollTimer));
+onBeforeUnmount(() => clearTimeout(rollTimer));
 
 const names = computed(() => parseNames(namesText.value));
 const seats = computed(() => seatList(rows.value, cols.value, off.value));
@@ -63,6 +63,13 @@ function opts(rand: () => number, tries: number) {
   const n = names.value;
   return { names: n, seats: seats.value, locks: locks.value, front: parseNames(frontText.value), frontRows: frontRows.value, apart: parseGroups(apartText.value, n), fillFront: fillFront.value, rand, tries };
 }
+// 섞는 연출: 빠르게 / 두근두근(점점 느려짐) / 한 자리씩 공개
+const SPEEDS = [['fast', '빠르게'], ['normal', '두근두근'], ['reveal', '한 자리씩 공개']] as const;
+type Speed = (typeof SPEEDS)[number][0];
+const speed = ref<Speed>('normal');
+const hidden = ref<string[]>([]); // 아직 공개 안 한 자리
+let finish: (() => void) | null = null;
+function stopTimers() { clearTimeout(rollTimer); rollTimer = 0; }
 function run() {
   msg.value = ''; warn.value = ''; picked.value = null; editOff.value = false;
   const n = names.value.length;
@@ -70,17 +77,42 @@ function run() {
   const r = arrange(opts(cryptoRand, 3000));
   if (r.error === 'TOO_MANY') { msg.value = `학생은 ${n}명인데 자리는 ${seats.value.length}개예요. 줄·칸을 늘리거나 빈자리를 줄여 주세요.`; return; }
   if (r.error === 'FRONT_FULL') { msg.value = '앞자리에 앉힐 학생이 앞쪽 자리보다 많아요. 앞쪽 줄 수를 늘려 주세요.'; return; }
+  const done = () => {
+    stopTimers(); finish = null;
+    map.value = r.map; hidden.value = []; rolling.value = false;
+    if (r.left) warn.value = `떨어뜨릴 학생 중 ${r.left}쌍은 자리가 모자라 붙어 앉았어요. 자리를 눌러 직접 바꿔 주세요.`;
+  };
+  finish = done;
   const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const done = () => { map.value = r.map; rolling.value = false; if (r.left) warn.value = `떨어뜨릴 학생 중 ${r.left}쌍은 자리가 모자라 붙어 앉았어요. 자리를 눌러 직접 바꿔 주세요.`; };
   if (reduce) return done();
-  rolling.value = true;
-  let k = 0;
-  clearInterval(rollTimer);
-  rollTimer = window.setInterval(() => {
+  rolling.value = true; hidden.value = [];
+  const total = speed.value === 'fast' ? 1200 : speed.value === 'normal' ? 4000 : 2200;
+  const t0 = performance.now();
+  stopTimers();
+  const frame = () => {
+    const t = performance.now() - t0;
+    if (t >= total) return speed.value === 'reveal' ? reveal() : done();
     map.value = arrange(opts(Math.random, 1)).map;
-    if (++k >= 12) { clearInterval(rollTimer); done(); }
-  }, 70);
+    const x = t / total;
+    rollTimer = window.setTimeout(frame, 45 + 330 * x * x * x); // 처음엔 빠르게, 끝으로 갈수록 느리게
+  };
+  // 한 자리씩 공개: 결과를 물음표로 덮고 무작위 순서로 하나씩 연다 (고정한 자리는 처음부터 보임)
+  const reveal = () => {
+    map.value = r.map;
+    const order = Object.keys(r.map).filter((s) => !locks.value[s]);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    hidden.value = [...order];
+    const gap = Math.max(120, Math.min(400, 7000 / Math.max(1, order.length)));
+    const step = () => {
+      hidden.value = hidden.value.slice(1);
+      if (!hidden.value.length) return done();
+      rollTimer = window.setTimeout(step, hidden.value.length <= 3 ? gap * 2.5 : gap); // 마지막 세 자리는 더 천천히
+    };
+    rollTimer = window.setTimeout(step, 500);
+  };
+  frame();
 }
+function skip() { finish?.(); }
 function clickSeat(s: string) {
   if (editOff.value) return toggleOff(s);
   if (!has.value || rolling.value) return;
@@ -169,7 +201,12 @@ function print() { window.print(); }
   </div>
 
   <div class="chips" style="margin-top: 14px">
-    <button type="button" class="btn" style="width: auto; padding: 12px 26px" :disabled="rolling" @click="run">{{ has ? '🔀 다시 섞기' : '🔀 자리 배치하기' }}</button>
+    <small class="muted" style="align-self: center">섞는 방식:</small>
+    <button v-for="[k, t] in SPEEDS" :key="k" type="button" class="chip" :class="{ on: speed === k }" :disabled="rolling" @click="speed = k">{{ t }}</button>
+  </div>
+  <div class="chips" style="margin-top: 10px">
+    <button v-if="rolling" type="button" class="btn" style="width: auto; padding: 12px 26px" @click="skip">⏩ 바로 결과 보기</button>
+    <button v-else type="button" class="btn" style="width: auto; padding: 12px 26px" @click="run">{{ has ? '🔀 다시 섞기' : '🔀 자리 배치하기' }}</button>
     <button type="button" class="btn-sub" :class="{ on: editOff }" @click="editOff = !editOff; picked = null">{{ editOff ? '✔ 빈자리 정하기 끝' : '빈자리 정하기' }}</button>
   </div>
   <p v-if="msg" class="error" role="alert">{{ msg }}</p>
@@ -188,12 +225,12 @@ function print() { window.print(); }
             <div v-if="aisleBefore(c, k)" class="aisle"></div>
             <button
               type="button" class="seat"
-              :class="{ off: off.includes(sid(r, c)), name: !!map[sid(r, c)], pick: picked === sid(r, c), lock: !!locks[sid(r, c)] }"
+              :class="{ off: off.includes(sid(r, c)), name: !!map[sid(r, c)], roll: rolling && !hidden.length && !locks[sid(r, c)], q: hidden.includes(sid(r, c)), pick: picked === sid(r, c), lock: !!locks[sid(r, c)] }"
               :aria-label="off.includes(sid(r, c)) ? `${r + 1}줄 ${c + 1}칸 빈자리` : `${r + 1}줄 ${c + 1}칸 ${map[sid(r, c)] ?? '비어 있음'}`"
               @click="clickSeat(sid(r, c))"
             >
-              <span class="nm">{{ off.includes(sid(r, c)) ? '' : map[sid(r, c)] ?? '' }}</span>
-              <span v-if="has && map[sid(r, c)] && !editOff" class="lk" role="button" :aria-label="locks[sid(r, c)] ? '고정 풀기' : '이 자리에 고정'" :title="locks[sid(r, c)] ? '고정 풀기' : '이 자리에 고정'" @click.stop="toggleLock(sid(r, c))">{{ locks[sid(r, c)] ? '🔒' : '🔓' }}</span>
+              <span class="nm">{{ off.includes(sid(r, c)) ? '' : hidden.includes(sid(r, c)) ? '?' : map[sid(r, c)] ?? '' }}</span>
+              <span v-if="has && map[sid(r, c)] && !editOff && !rolling" class="lk" role="button" :aria-label="locks[sid(r, c)] ? '고정 풀기' : '이 자리에 고정'" :title="locks[sid(r, c)] ? '고정 풀기' : '이 자리에 고정'" @click.stop="toggleLock(sid(r, c))">{{ locks[sid(r, c)] ? '🔒' : '🔓' }}</span>
             </button>
           </template>
         </template>
@@ -203,7 +240,7 @@ function print() { window.print(); }
   </div>
 
   <p v-if="warn" class="notice" role="status">{{ warn }}</p>
-  <template v-if="has">
+  <template v-if="has && !rolling">
     <p class="muted" style="margin: 8px 0 0">두 자리를 차례로 누르면 서로 바뀌어요. 🔓를 누르면 그 학생을 그 자리에 고정하고, 다시 섞어도 그대로 있어요.</p>
     <div class="chips" style="margin-top: 10px">
       <button type="button" class="btn-sub" @click="saveImage">🖼 이미지로 저장</button>
@@ -231,6 +268,14 @@ function print() { window.print(); }
 .nm { display: block; font-size: clamp(.8rem, 2.6vw, 1rem); }
 .lk { position: absolute; top: 1px; right: 3px; font-size: .7rem; opacity: .55; cursor: pointer; }
 .seat.lock .lk { opacity: 1; }
+.seat.roll .nm { filter: blur(.4px); opacity: .75; }
+.seat.roll { animation: jig .18s infinite alternate; }
+.seat.q { background: #495057; border-color: #495057; color: #fff; }
+.seat.q .nm { font-size: 1.3rem; }
+.seat.name:not(.q):not(.roll) .nm { animation: pop .35s ease-out; }
+@keyframes jig { from { transform: translateY(-1px) rotate(-1deg); } to { transform: translateY(1px) rotate(1deg); } }
+@keyframes pop { from { transform: scale(1.35); color: var(--accent); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .seat.roll, .seat .nm { animation: none !important; } }
 .btn-sub.on { border-color: var(--accent); color: var(--accent); }
 @media print {
   :global(body *) { visibility: hidden; }
