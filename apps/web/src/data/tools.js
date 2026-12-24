@@ -105,6 +105,7 @@ export const TOOLS = [
   { slug: 'lotto', title: '로또 번호 생성기', short: '6/45 번호 무작위 뽑기, 고정수·제외수', keywords: '로또, 로또번호, 번호 생성, 자동번호, 6/45', category: 'fun', status: 'live' },
   { slug: 'wheel', title: '돌림판 (룰렛 돌리기)', short: '항목 넣고 돌려서 공정하게 하나 고르기', keywords: '돌림판, 룰렛, 룰렛 돌리기, 점심 메뉴 추천, 메뉴 정하기, 벌칙, 랜덤 돌림판, 원판', category: 'fun', status: 'live' },
   { slug: 'random-pick', title: '제비뽑기·랜덤 뽑기', short: '당첨자 뽑기, 팀 나누기, 순서 정하기', keywords: '제비뽑기, 추첨, 랜덤, 팀 나누기, 순서 정하기, 당첨자', category: 'fun', status: 'live' },
+  { slug: 'seat-arrangement', title: '자리 배치 프로그램 (교실 자리 바꾸기)', short: '명단 넣고 랜덤 자리 배치, 짝·빈자리·고정 자리', keywords: '자리배치, 자리 배치 프로그램, 자리바꾸기, 자리 바꾸기, 랜덤 자리배치, 교실 자리배치, 짝 정하기, 짝 바꾸기, 자리 뽑기, 좌석 배치, 학급 자리, 자리배치표, 교사', category: 'fun', status: 'live' },
   { slug: 'time-sense-test', title: '10초 맞추기 (시간 감각 테스트)', short: '시계 없이 속으로 10초 세서 멈추기, 오차 겨루기', keywords: '10초 맞추기, 10초 게임, 시간 감각 테스트, 시간 맞추기 게임, 타이머 게임, 10초 챌린지, 초시계 게임, 벌칙 게임, 모임 게임', category: 'fun', status: 'live' },
   { slug: 'color-test', title: '다른 색 찾기 (색감 테스트)', short: '살짝 다른 색 칸 하나 찾기, 몇 단계까지 갈까', keywords: '다른 색 찾기, 색감 테스트, 색깔 찾기 게임, 색 구분 테스트, 색감 게임, 다른 색깔 찾기, 눈 테스트 게임, 컬러 테스트', category: 'fun', status: 'live' },
   { slug: 'chosung-quiz', title: '초성 퀴즈 만들기', short: '정답만 넣으면 초성 퀴즈 화면 완성, 타이머·힌트', keywords: '초성 퀴즈, 초성 퀴즈 만들기, 초성 게임, 초성 문제, 초성 퀴즈 사이트, 레크리에이션 게임, 모임 게임, 수업 퀴즈, 단어 퀴즈', category: 'fun', status: 'live' },

@@ -1,0 +1,241 @@
+<script setup lang="ts">
+// 교실 자리 배치 UI. 로직은 src/lib/seating.js. 명단은 저장·전송하지 않고, 교실 모양(줄·칸·빈자리)만 이 기기에 기억한다.
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { parseNames, numberNames, parseGroups, seatList, arrange, swap, sid } from '../../lib/seating.js';
+import { cryptoRand } from '../../lib/ladder.js';
+import { downloadBlob } from '../../lib/download.js';
+
+const KEY = 'ttukttak:seat';
+const namesText = ref('');
+const count = ref(25);
+const rows = ref(5);
+const cols = ref(6);
+const pair = ref(true); // 두 칸씩 붙은 책상 (짝)
+const fillFront = ref(true); // 남는 자리는 뒤쪽으로
+const off = ref<string[]>([]); // 쓰지 않는 자리
+const editOff = ref(false);
+const frontText = ref('');
+const frontRows = ref(1);
+const apartText = ref('');
+const optOpen = ref(false);
+const map = ref<Record<string, string>>({});
+const locks = ref<Record<string, string>>({});
+const picked = ref<string | null>(null);
+const view = ref<'student' | 'teacher'>('student');
+const msg = ref('');
+const warn = ref('');
+const rolling = ref(false);
+const loaded = ref(false);
+let rollTimer = 0;
+
+onMounted(() => {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s) { rows.value = s.rows ?? 5; cols.value = s.cols ?? 6; pair.value = s.pair ?? true; off.value = Array.isArray(s.off) ? s.off : []; }
+  } catch { /* 저장 불가 */ }
+  loaded.value = true;
+});
+watch([rows, cols, pair, off], () => {
+  if (loaded.value) try { localStorage.setItem(KEY, JSON.stringify({ rows: rows.value, cols: cols.value, pair: pair.value, off: off.value })); } catch { /* 저장 불가 */ }
+}, { deep: true });
+// 교실 모양이 바뀌면 배치는 새로
+watch([rows, cols], () => { map.value = {}; locks.value = {}; off.value = off.value.filter((s) => { const [r, c] = s.split('-').map(Number); return r < rows.value && c < cols.value; }); });
+onBeforeUnmount(() => clearInterval(rollTimer));
+
+const names = computed(() => parseNames(namesText.value));
+const seats = computed(() => seatList(rows.value, cols.value, off.value));
+const has = computed(() => Object.keys(map.value).length > 0);
+const R = computed(() => Array.from({ length: rows.value }, (_, i) => i));
+const C = computed(() => Array.from({ length: cols.value }, (_, i) => i));
+// 화면에 그릴 순서: 학생 쪽에서 보면 앞줄이 위(교탁 쪽), 교탁 쪽에서 보면 앞줄이 아래·좌우 반대
+const showR = computed(() => (view.value === 'student' ? R.value : [...R.value].reverse()));
+const showC = computed(() => (view.value === 'student' ? C.value : [...C.value].reverse()));
+const gridCols = computed(() => showC.value.map((c, k) => (pair.value && k > 0 && Math.floor(showC.value[k - 1] / 2) !== Math.floor(c / 2) ? '18px minmax(54px, 1fr)' : 'minmax(54px, 1fr)')).join(' '));
+const aisleBefore = (c: number, k: number) => pair.value && k > 0 && Math.floor(showC.value[k - 1] / 2) !== Math.floor(c / 2);
+
+function fillNumbers() { namesText.value = numberNames(count.value).join('\n'); }
+function toggleOff(s: string) {
+  off.value = off.value.includes(s) ? off.value.filter((x) => x !== s) : [...off.value, s];
+  const m = { ...map.value }; delete m[s]; map.value = m;
+  const l = { ...locks.value }; delete l[s]; locks.value = l;
+}
+function opts(rand: () => number, tries: number) {
+  const n = names.value;
+  return { names: n, seats: seats.value, locks: locks.value, front: parseNames(frontText.value), frontRows: frontRows.value, apart: parseGroups(apartText.value, n), fillFront: fillFront.value, rand, tries };
+}
+function run() {
+  msg.value = ''; warn.value = ''; picked.value = null; editOff.value = false;
+  const n = names.value.length;
+  if (!n) { msg.value = '학생 명단을 넣거나 번호로 채워 주세요.'; return; }
+  const r = arrange(opts(cryptoRand, 3000));
+  if (r.error === 'TOO_MANY') { msg.value = `학생은 ${n}명인데 자리는 ${seats.value.length}개예요. 줄·칸을 늘리거나 빈자리를 줄여 주세요.`; return; }
+  if (r.error === 'FRONT_FULL') { msg.value = '앞자리에 앉힐 학생이 앞쪽 자리보다 많아요. 앞쪽 줄 수를 늘려 주세요.'; return; }
+  const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const done = () => { map.value = r.map; rolling.value = false; if (r.left) warn.value = `떨어뜨릴 학생 중 ${r.left}쌍은 자리가 모자라 붙어 앉았어요. 자리를 눌러 직접 바꿔 주세요.`; };
+  if (reduce) return done();
+  rolling.value = true;
+  let k = 0;
+  clearInterval(rollTimer);
+  rollTimer = window.setInterval(() => {
+    map.value = arrange(opts(Math.random, 1)).map;
+    if (++k >= 12) { clearInterval(rollTimer); done(); }
+  }, 70);
+}
+function clickSeat(s: string) {
+  if (editOff.value) return toggleOff(s);
+  if (!has.value || rolling.value) return;
+  if (picked.value === null) { picked.value = s; return; }
+  if (picked.value !== s) {
+    if (locks.value[picked.value] || locks.value[s]) { warn.value = '고정한 자리는 바꿀 수 없어요. 🔒를 눌러 고정을 풀어 주세요.'; picked.value = null; return; }
+    map.value = swap(map.value, picked.value, s);
+  }
+  picked.value = null;
+}
+function toggleLock(s: string) {
+  const l = { ...locks.value };
+  if (l[s]) delete l[s]; else if (map.value[s]) l[s] = map.value[s];
+  locks.value = l;
+}
+function resetAll() { map.value = {}; locks.value = {}; picked.value = null; msg.value = ''; warn.value = ''; }
+
+// ── 이미지로 저장 ──
+async function saveImage() {
+  const W = 132, H = 62, G = 10, A = pair.value ? 26 : 0, P = 28, TOP = 70;
+  const cs = showC.value, rs = showR.value;
+  let w = P * 2; cs.forEach((c, k) => (w += W + (k ? G : 0) + (aisleBefore(c, k) ? A : 0)));
+  const h = TOP + rs.length * (H + G) + P + (view.value === 'teacher' ? 0 : 0);
+  const cv = document.createElement('canvas');
+  const sc = 2; cv.width = w * sc; cv.height = h * sc;
+  const g = cv.getContext('2d')!; g.scale(sc, sc);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  const font = '"Pretendard", "Malgun Gothic", sans-serif';
+  const desk = view.value === 'student' ? P : h - P - 36;
+  const top0 = view.value === 'student' ? TOP : P;
+  g.fillStyle = '#495057'; g.beginPath(); g.roundRect(w / 2 - 80, desk, 160, 34, 8); g.fill();
+  g.fillStyle = '#fff'; g.font = `700 16px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('교탁', w / 2, desk + 17);
+  rs.forEach((r, i) => {
+    let x = P;
+    cs.forEach((c, k) => {
+      if (k) x += G; if (aisleBefore(c, k)) x += A;
+      const s = sid(r, c), y = top0 + i * (H + G);
+      if (off.value.includes(s)) { x += W; return; }
+      g.fillStyle = map.value[s] ? '#fff4e6' : '#f8f9fa'; g.strokeStyle = '#ced4da'; g.lineWidth = 1.5;
+      g.beginPath(); g.roundRect(x, y, W, H, 10); g.fill(); g.stroke();
+      g.fillStyle = '#212529'; g.font = `700 20px ${font}`;
+      g.fillText(map.value[s] ?? '', x + W / 2, y + H / 2, W - 12);
+      x += W;
+    });
+  });
+  cv.toBlob((b) => b && downloadBlob(b, '자리배치.png'), 'image/png');
+}
+function print() { window.print(); }
+</script>
+
+<template>
+  <div>
+    <div class="field">
+      <label for="seat-names">학생 명단 <small class="muted">(한 줄에 한 명, 엑셀 열 복사 가능)</small></label>
+      <textarea id="seat-names" v-model="namesText" rows="6" class="textarea" placeholder="김하나&#10;이두리&#10;박세나"></textarea>
+      <div class="chips">
+        <small class="muted" style="align-self: center">이름 대신 번호로:</small>
+        <input v-model.number="count" type="number" min="1" max="144" inputmode="numeric" style="width: 80px" aria-label="학생 수" />
+        <button type="button" class="chip" @click="fillNumbers">명 번호로 채우기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top: 10px">
+    <div class="field"><label for="seat-rows">줄 (앞뒤)</label><input id="seat-rows" v-model.number="rows" type="number" min="1" max="12" inputmode="numeric" /></div>
+    <div class="field"><label for="seat-cols">칸 (좌우)</label><input id="seat-cols" v-model.number="cols" type="number" min="1" max="12" inputmode="numeric" /></div>
+  </div>
+  <label class="check"><input v-model="pair" type="checkbox" /> 두 명씩 짝으로 앉기 (책상 두 개씩 붙이기)</label>
+  <label class="check" style="margin-top: 8px"><input v-model="fillFront" type="checkbox" /> 앞줄부터 채우기 (남는 자리는 뒤쪽에)</label>
+  <p class="muted" style="margin: 6px 0 0">학생 {{ names.length }}명 · 자리 {{ seats.length }}개<template v-if="off.length"> (빈자리 {{ off.length }}개 뺌)</template></p>
+
+  <button type="button" class="btn-sub" style="margin-top: 10px" @click="optOpen = !optOpen">{{ optOpen ? '조건 닫기' : '⚙ 조건 넣기 (앞자리 학생·떨어뜨릴 학생)' }}</button>
+  <div v-if="optOpen" class="opt">
+    <div class="field">
+      <label for="seat-front">앞자리에 앉힐 학생 <small class="muted">(시력·키 등, 한 줄에 한 명)</small></label>
+      <textarea id="seat-front" v-model="frontText" rows="2" class="textarea" placeholder="이두리"></textarea>
+      <div class="chips"><small class="muted" style="align-self: center">앞에서</small>
+        <button v-for="n in [1, 2, 3]" :key="n" type="button" class="chip" :class="{ on: frontRows === n }" @click="frontRows = n">{{ n }}줄 안</button>
+      </div>
+    </div>
+    <div class="field" style="margin-top: 10px">
+      <label for="seat-apart">붙어 앉지 않게 할 학생 <small class="muted">(한 줄에 두 명 이상, 쉼표로)</small></label>
+      <textarea id="seat-apart" v-model="apartText" rows="2" class="textarea" placeholder="김하나, 박세나"></textarea>
+      <small class="muted">앞뒤·옆·대각선으로 붙지 않게 배치해요. 명단에 있는 이름만 적용돼요.</small>
+    </div>
+  </div>
+
+  <div class="chips" style="margin-top: 14px">
+    <button type="button" class="btn" style="width: auto; padding: 12px 26px" :disabled="rolling" @click="run">{{ has ? '🔀 다시 섞기' : '🔀 자리 배치하기' }}</button>
+    <button type="button" class="btn-sub" :class="{ on: editOff }" @click="editOff = !editOff; picked = null">{{ editOff ? '✔ 빈자리 정하기 끝' : '빈자리 정하기' }}</button>
+  </div>
+  <p v-if="msg" class="error" role="alert">{{ msg }}</p>
+  <p v-if="editOff" class="notice">쓰지 않는 자리를 눌러 빈자리로 만들어요. 다시 누르면 되살아나요. 교실 모양은 이 기기에 기억해요.</p>
+
+  <div class="chart" :class="{ edit: editOff }">
+    <div class="vt chips" style="margin: 0 0 10px">
+      <button type="button" class="chip" :class="{ on: view === 'student' }" @click="view = 'student'">학생 쪽에서 보기</button>
+      <button type="button" class="chip" :class="{ on: view === 'teacher' }" @click="view = 'teacher'">교탁 쪽에서 보기</button>
+    </div>
+    <div v-if="view === 'student'" class="desk">교탁</div>
+    <div class="grid-wrap">
+      <div class="grid" :style="{ gridTemplateColumns: gridCols }">
+        <template v-for="r in showR" :key="r">
+          <template v-for="(c, k) in showC" :key="`${r}-${c}`">
+            <div v-if="aisleBefore(c, k)" class="aisle"></div>
+            <button
+              type="button" class="seat"
+              :class="{ off: off.includes(sid(r, c)), name: !!map[sid(r, c)], pick: picked === sid(r, c), lock: !!locks[sid(r, c)] }"
+              :aria-label="off.includes(sid(r, c)) ? `${r + 1}줄 ${c + 1}칸 빈자리` : `${r + 1}줄 ${c + 1}칸 ${map[sid(r, c)] ?? '비어 있음'}`"
+              @click="clickSeat(sid(r, c))"
+            >
+              <span class="nm">{{ off.includes(sid(r, c)) ? '' : map[sid(r, c)] ?? '' }}</span>
+              <span v-if="has && map[sid(r, c)] && !editOff" class="lk" role="button" :aria-label="locks[sid(r, c)] ? '고정 풀기' : '이 자리에 고정'" :title="locks[sid(r, c)] ? '고정 풀기' : '이 자리에 고정'" @click.stop="toggleLock(sid(r, c))">{{ locks[sid(r, c)] ? '🔒' : '🔓' }}</span>
+            </button>
+          </template>
+        </template>
+      </div>
+    </div>
+    <div v-if="view === 'teacher'" class="desk">교탁</div>
+  </div>
+
+  <p v-if="warn" class="notice" role="status">{{ warn }}</p>
+  <template v-if="has">
+    <p class="muted" style="margin: 8px 0 0">두 자리를 차례로 누르면 서로 바뀌어요. 🔓를 누르면 그 학생을 그 자리에 고정하고, 다시 섞어도 그대로 있어요.</p>
+    <div class="chips" style="margin-top: 10px">
+      <button type="button" class="btn-sub" @click="saveImage">🖼 이미지로 저장</button>
+      <button type="button" class="btn-sub" @click="print">🖨 인쇄</button>
+      <button type="button" class="btn-sub" @click="resetAll">배치 지우기</button>
+    </div>
+  </template>
+</template>
+
+<style scoped>
+.opt { margin-top: 10px; padding: 12px; border-radius: 14px; background: #f8f9fa; }
+.chart { margin-top: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.desk { width: 140px; margin: 0 auto 12px; padding: 6px 0; border-radius: 8px; background: #495057; color: #fff; text-align: center; font-weight: 700; }
+.chart > .desk:last-child { margin: 12px auto 0; }
+.grid-wrap { overflow-x: auto; }
+.grid { display: grid; gap: 8px; min-width: min-content; }
+.aisle { width: 18px; }
+.seat { position: relative; min-height: 52px; padding: 6px 4px; border: 1.5px solid #ced4da; border-radius: 10px; background: #f8f9fa; font: inherit; font-weight: 700; color: var(--text); cursor: pointer; word-break: keep-all; line-height: 1.2; }
+.seat.name { background: #fff4e6; }
+.seat.pick { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232, 89, 12, .25); }
+.seat.lock { border-color: #868e96; }
+.seat.off { background: transparent; border-style: dashed; border-color: #dee2e6; cursor: default; }
+.chart.edit .seat { cursor: pointer; }
+.chart.edit .seat.off { background: repeating-linear-gradient(45deg, #f1f3f5, #f1f3f5 6px, #fff 6px, #fff 12px); }
+.nm { display: block; font-size: clamp(.8rem, 2.6vw, 1rem); }
+.lk { position: absolute; top: 1px; right: 3px; font-size: .7rem; opacity: .55; cursor: pointer; }
+.seat.lock .lk { opacity: 1; }
+.btn-sub.on { border-color: var(--accent); color: var(--accent); }
+@media print {
+  :global(body *) { visibility: hidden; }
+  .chart, .chart * { visibility: visible; }
+  .chart { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+  .vt, .lk { display: none !important; }
+}
+</style>

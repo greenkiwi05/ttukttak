@@ -89,6 +89,7 @@ export const NEXT_TOOLS = {
   'lotto-stats': [['lotto', '번호를 무작위로 만들어요'], ['lotto-results', '회차별 당첨번호를 확인해요']],
   lotto: [['lotto-results', '지난 당첨번호를 확인해요'], ['lotto-stats', '번호별 통계를 봐요']],
   wheel: [['ladder', '사다리타기로 정해요'], ['random-pick', '여러 명을 한 번에 뽑아요']],
+  'seat-arrangement': [['random-pick', '모둠·팀을 무작위로 나눠요'], ['ladder', '청소 당번을 사다리로 정해요']],
   'random-pick': [['ladder', '사다리타기로 정해요'], ['wheel', '돌림판으로 하나를 골라요']],
 };
 
