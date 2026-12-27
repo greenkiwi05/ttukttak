@@ -85,7 +85,7 @@ onBeforeUnmount(() => clearInterval(timer));
     </form>
     <p v-if="feedback === 'no'" class="error" style="margin-top: 6px">아니에요. 다시 생각해 보세요!</p>
     <div class="chips" style="margin-top: 12px">
-      <button v-if="cur.hint && !reveal" type="button" class="btn-sub" @click="showHint = true">힌트 보기</button>
+      <button v-if="cur.hint && !reveal && !showHint" type="button" class="btn-sub" @click="showHint = true">힌트 보기</button>
       <button v-if="!reveal" type="button" class="btn-sub" @click="showAnswer">정답 보기</button>
       <button type="button" class="btn" style="width: auto; padding: 10px 22px" @click="next">{{ i >= list.length - 1 ? '끝내기' : '다음 문제 →' }}</button>
     </div>
