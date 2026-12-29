@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TERM_INFO, allTerms, termsOfYear, years, around, bySeason, loadTerms } from '../src/lib/solarTerms.js';
+import { TERM_INFO, allTerms, termsOfYear, years, around, bySeason, loadTerms, hanja } from '../src/lib/solarTerms.js';
 
 // 테스트용 데이터 (날짜는 로직 검사용 예시)
 const data = { years: {
@@ -11,7 +11,9 @@ const terms = allTerms(data);
 
 test('24개 절기 설명이 모두 있다', () => {
   assert.equal(Object.keys(TERM_INFO).length, 24);
-  for (const [, [season, desc]] of Object.entries(TERM_INFO)) { assert.ok(['봄', '여름', '가을', '겨울'].includes(season)); assert.ok(desc.endsWith('요')); }
+  for (const [, [season, desc, hj]] of Object.entries(TERM_INFO)) { assert.ok(['봄', '여름', '가을', '겨울'].includes(season)); assert.ok(desc.endsWith('요')); assert.match(hj, /^[一-鿿]{2}$/); }
+  assert.equal(hanja('입춘'), '立春');
+  assert.equal(hanja('없음'), '');
 });
 
 test('정리·연도', () => {

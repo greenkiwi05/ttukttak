@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 24절기 달력 UI. 로직은 src/lib/solarTerms.js, 데이터는 /api/solar-terms (한국천문연구원 특일 정보)
 import { ref, computed, onMounted } from 'vue';
-import { loadTerms, termsOfYear, years, around, bySeason, TERM_INFO, SEASONS, daysBetween } from '../../lib/solarTerms.js';
+import { loadTerms, termsOfYear, years, around, bySeason, TERM_INFO, SEASONS, daysBetween, hanja } from '../../lib/solarTerms.js';
 
 type Term = { date: string; name: string; time?: string; longitude?: number };
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -34,9 +34,9 @@ const SEASON_EMOJI: Record<string, string> = { 봄: '🌱', 여름: '☀️', �
   <p v-else-if="state === 'fail'" class="notice">지금은 24절기 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
   <template v-else>
     <div v-if="now.cur || now.next" class="result" aria-live="polite">
-      <div v-if="now.cur" class="sub">지금은 <b>{{ now.cur.name }}</b> ({{ md(now.cur.date) }}부터) · {{ TERM_INFO[now.cur.name as keyof typeof TERM_INFO]?.[1] }}</div>
+      <div v-if="now.cur" class="sub">지금은 <b>{{ now.cur.name }}</b><span class="hj">{{ hanja(now.cur.name) }}</span> ({{ md(now.cur.date) }}부터) · {{ TERM_INFO[now.cur.name as keyof typeof TERM_INFO]?.[1] }}</div>
       <div v-if="now.next" class="big">다음 절기 {{ now.next.name }} · {{ now.dday === 0 ? '오늘' : `D-${now.dday}` }}</div>
-      <p v-if="now.next" class="sub" style="margin: 4px 0 0">{{ md(now.next.date) }}<template v-if="now.next.time"> {{ now.next.time }}</template> · {{ TERM_INFO[now.next.name as keyof typeof TERM_INFO]?.[1] }}</p>
+      <p v-if="now.next" class="sub" style="margin: 4px 0 0">{{ now.next.name }} {{ hanja(now.next.name) }} · {{ md(now.next.date) }}<template v-if="now.next.time"> {{ now.next.time }}</template> · {{ TERM_INFO[now.next.name as keyof typeof TERM_INFO]?.[1] }}</p>
     </div>
 
     <div class="year-nav">
@@ -51,7 +51,7 @@ const SEASON_EMOJI: Record<string, string> = { 봄: '🌱', 여름: '☀️', �
         <h3>{{ SEASON_EMOJI[s] }} {{ s }}</h3>
         <ul>
           <li v-for="t in seasons[s]" :key="t.date" :class="{ past: t.date < today, cur: now.cur?.date === t.date }">
-            <div class="top"><b>{{ t.name }}</b><span class="when">{{ md(t.date) }}<template v-if="t.time"> {{ t.time }}</template></span></div>
+            <div class="top"><span><b>{{ t.name }}</b><span class="hj">{{ hanja(t.name) }}</span></span><span class="when">{{ md(t.date) }}<template v-if="t.time"> {{ t.time }}</template></span></div>
             <small class="muted">{{ TERM_INFO[t.name as keyof typeof TERM_INFO]?.[1] }}<template v-if="dday(t.date)"> · {{ dday(t.date) }}</template></small>
           </li>
         </ul>
@@ -73,5 +73,6 @@ const SEASON_EMOJI: Record<string, string> = { 봄: '🌱', 여름: '☀️', �
 .season li.past { opacity: .55; }
 .season li.cur { opacity: 1; background: var(--accent-soft); border-radius: 8px; padding: 7px 8px; margin: 0 -8px; }
 .top { display: flex; justify-content: space-between; gap: 8px; }
+.hj { margin-left: 5px; font-size: .85em; font-weight: 400; color: var(--text-soft); }
 .when { font-size: .9rem; color: var(--text-soft); white-space: nowrap; }
 </style>
