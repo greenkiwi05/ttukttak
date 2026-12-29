@@ -32,7 +32,7 @@ export const NEXT_TOOLS = {
   'fuel-cost': [['dutch-pay', '주유비를 사람 수대로 나눠요'], ['unit-convert', '갤런·마일 같은 단위를 바꿔요']],
   'travel-payment': [['exchange-rate', '오늘 환율로 환전 금액을 계산해요'], ['world-time', '여행지 현지 시간과 시차를 봐요']],
   'savings-interest': [['loan-repayment', '대출 상환액도 계산해요'], ['percent', '수익률을 %로 계산해요']],
-  'gpa-calculator': [['percent', '백분율 점수를 계산해요'], ['char-count', '자기소개서 글자수를 세요']],
+  'gpa-calculator': [['char-count', '자기소개서 글자수를 세요'], ['graduation-year', '이력서에 쓸 입학·졸업 연도를 계산해요']],
   'my-ip': [['qr-code', '와이파이 정보를 QR코드로 만들어요'], ['image-compress', '사진 용량을 줄여요']],
   // 파일 변환
   'heic-to-jpg': [['image-compress', '바꾼 사진의 용량을 줄여요'], ['jpg-to-pdf', '사진 여러 장을 PDF 하나로 묶어요']],
@@ -63,7 +63,7 @@ export const NEXT_TOOLS = {
   'char-count': [['neis-byte', '생기부 바이트 수를 세요'], ['word-count', '영어 단어 수를 세요']],
   'korean-english-typo': [['char-count', '바꾼 글의 글자수를 세요'], ['keyboard-test', '키보드가 제대로 눌리는지 확인해요']],
   'text-cleaner': [['char-count', '정리한 글의 글자수를 세요'], ['image-to-text', '사진 속 글자를 텍스트로 꺼내요']],
-  'neis-byte': [['char-count', '공백 포함·제외 글자수를 세요'], ['image-to-text', '사진 속 글을 텍스트로 꺼내요']],
+  'neis-byte': [['char-count', '공백 포함·제외 글자수를 세요'], ['seat-arrangement', '교실 자리를 무작위로 바꿔요']],
   'word-count': [['char-count', '한글 글자수를 세요'], ['image-to-text', '사진 속 영어 지문을 텍스트로 꺼내요']],
   'qr-scan': [['qr-code', '내 QR코드를 만들어요'], ['image-to-text', '사진 속 글자를 텍스트로 꺼내요']],
   'qr-code': [['qr-scan', '만든 QR코드가 잘 읽히는지 확인해요'], ['my-ip', '내 인터넷 IP를 확인해요']],
@@ -89,7 +89,7 @@ export const NEXT_TOOLS = {
   'lotto-stats': [['lotto', '번호를 무작위로 만들어요'], ['lotto-results', '회차별 당첨번호를 확인해요']],
   lotto: [['lotto-results', '지난 당첨번호를 확인해요'], ['lotto-stats', '번호별 통계를 봐요']],
   wheel: [['ladder', '사다리타기로 정해요'], ['random-pick', '여러 명을 한 번에 뽑아요']],
-  'seat-arrangement': [['random-pick', '모둠·팀을 무작위로 나눠요'], ['ladder', '청소 당번을 사다리로 정해요']],
+  'seat-arrangement': [['random-pick', '모둠·팀을 무작위로 나눠요'], ['neis-byte', '생기부 글이 나이스 글자수에 맞는지 세요']],
   'random-pick': [['ladder', '사다리타기로 정해요'], ['wheel', '돌림판으로 하나를 골라요']],
 };
 
