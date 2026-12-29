@@ -117,3 +117,22 @@ export function loadHistory(code, from, fetchFn = globalThis.fetch) {
   if (from) q.set('from', from);
   return getJson(fetchFn, `/api/rates/history?${q}`);
 }
+
+/**
+ * 통화별 환율 페이지의 '최근 흐름' 요약: 1개월·3개월·1년 최고·최저·평균, 그리고 가장 최근 환율이 1년 범위에서 어디쯤인지
+ * @param {[string, number][]} points  최근 1년 [[date, base], ...] 날짜순
+ * @returns {null | { last: { date: string, v: number }, windows: { key: string, label: string, min: {date:string,v:number}, max: {date:string,v:number}, avg: number, n: number }[], pos: number, level: 'low' | 'mid' | 'high' }}
+ *   pos: 1년 최저 0 ~ 최고 100, level: 아래 1/3·가운데·위 1/3
+ */
+export function trendSummary(points) {
+  if (!points || points.length < 2) return null;
+  const last = points[points.length - 1];
+  const windows = [['1m', '최근 1개월', 30], ['3m', '최근 3개월', 91], ['1y', '최근 1년', 365]].map(([key, label, days]) => {
+    const from = addDays(last[0], -days);
+    const s = stats(points.filter((p) => p[0] > from));
+    return { key, label, min: s.min, max: s.max, avg: s.avg, n: s.n };
+  });
+  const y = windows[2];
+  const pos = y.max.v > y.min.v ? Math.round(((last[1] - y.min.v) / (y.max.v - y.min.v)) * 100) : 50;
+  return { last: { date: last[0], v: last[1] }, windows, pos, level: pos < 34 ? 'low' : pos > 66 ? 'high' : 'mid' };
+}

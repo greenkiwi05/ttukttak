@@ -3,6 +3,7 @@
 // 설명(guide)과 FAQ는 페이지마다 따로 쓴다. 통화 페이지끼리 같은 문장이 많으면 얇은 복제 페이지로 보일 수 있어서 공통 문구는 최소로 둔다.
 import ToolLayout from '../layouts/ToolLayout.astro';
 import ExchangeRate from './tools/ExchangeRate.vue';
+import FxTrend from './tools/FxTrend.vue';
 import { FX_PAGES } from '../data/fxPages.js';
 
 interface Props {
@@ -23,6 +24,7 @@ const name = (FX_PAGES.find((p) => p.slug === slug)?.label ?? code).replace(/^\S
     <a href="/tools/exchange-rate/" class="chip">전체 통화</a>
   </nav>
   <ExchangeRate client:load currency={code} />
+  <FxTrend client:visible code={code} name={name} />
 
   <Fragment slot="guide">
     <slot name="guide" />

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stats, monthly, niceTicks, geometry, xTicks, nearest, fromDate, dateKo, loadHistory } from '../src/lib/fxHistory.js';
+import { stats, monthly, niceTicks, geometry, xTicks, nearest, fromDate, dateKo, loadHistory, trendSummary } from '../src/lib/fxHistory.js';
 
 const pts = [['2026-10-30', 1300], ['2026-11-02', 1310], ['2026-11-03', 1290], ['2026-11-04', 1320]];
 
@@ -59,4 +59,19 @@ test('날짜 도우미·불러오기 주소', async () => {
   let url = '';
   await loadHistory('USD', '2026-10-20', async (u) => ((url = u), { ok: true, json: async () => ({}) }));
   assert.equal(url, '/api/rates/history?code=USD&from=2026-10-20');
+});
+
+test('통화 페이지 최근 흐름 요약: 기간별 최고·최저, 1년 범위 위치', () => {
+  assert.equal(trendSummary([]), null);
+  assert.equal(trendSummary([['2026-12-28', 900]]), null);
+  const p = [['2025-12-01', 900], ['2026-06-01', 1000], ['2026-11-20', 950], ['2026-12-10', 960], ['2026-12-28', 920]];
+  const t = trendSummary(p);
+  assert.deepEqual(t.last, { date: '2026-12-28', v: 920 });
+  assert.deepEqual(t.windows.map((w) => w.n), [2, 3, 4]); // 1년 전(2025-12-01)은 빠짐
+  assert.equal(t.windows[2].max.v, 1000);
+  assert.equal(t.windows[0].min.date, '2026-12-28');
+  assert.equal(t.pos, 0);
+  assert.equal(t.level, 'low');
+  assert.equal(trendSummary([['2026-01-01', 900], ['2026-06-01', 1000], ['2026-12-01', 990]]).level, 'high');
+  assert.equal(trendSummary([['2026-12-01', 1000], ['2026-12-02', 1000]]).pos, 50);
 });
