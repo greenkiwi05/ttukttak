@@ -166,6 +166,7 @@ function pick(c: string) {
 <style scoped>
 .fx-table tbody tr { cursor: pointer; }
 .fx-table tbody tr:hover td { background: var(--accent-soft); }
+.fx-table tbody td { padding-top: 12px; padding-bottom: 12px; } /* 줄 전체를 눌러 통화를 고르니 손가락으로 누르기 좋게 */
 .fx-pick { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
 .up { color: #e03131; }
 .down { color: #1c7ed6; }

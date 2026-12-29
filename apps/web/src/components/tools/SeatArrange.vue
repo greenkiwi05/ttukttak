@@ -307,12 +307,12 @@ function print() { window.print(); }
 .seat.pick { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232, 89, 12, .25); }
 .seat.lock { border-color: #868e96; }
 .seat.off { background: transparent; border-style: dashed; border-color: #dee2e6; cursor: default; }
-.xo { position: absolute; top: 1px; left: 4px; font-size: .68rem; color: #adb5bd; cursor: pointer; padding: 0 2px; line-height: 1.2; }
+.xo { position: absolute; top: 0; left: 0; font-size: .8rem; color: #868e96; cursor: pointer; padding: 4px 8px 8px 6px; line-height: 1; } /* 글자는 작게, 누르는 자리는 넓게 */
 .xo:hover { color: #c92a2a; }
 .add { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #adb5bd; font-size: 1.2rem; cursor: pointer; }
 .add:hover { color: var(--accent); }
 .nm { display: block; font-size: clamp(.8rem, 2.6vw, 1rem); }
-.lk { position: absolute; top: 1px; right: 3px; font-size: .7rem; opacity: .55; cursor: pointer; }
+.lk { position: absolute; top: 0; right: 0; font-size: .75rem; opacity: .6; cursor: pointer; padding: 4px 6px 8px 8px; line-height: 1; }
 .seat.lock .lk { opacity: 1; }
 .seat.roll .nm { filter: blur(.4px); opacity: .75; }
 .seat.roll { animation: jig .18s infinite alternate; }

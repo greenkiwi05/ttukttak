@@ -174,7 +174,7 @@ const barPath = (b: { x: number; y: number; w: number; h: number }) => {
 .chart { position: relative; }
 .chart svg { display: block; touch-action: pan-y; user-select: none; }
 .grid line { stroke: var(--line); stroke-width: 1; }
-.axis text { font-size: 11px; fill: var(--muted); }
+.axis text { font-size: 12px; fill: var(--muted); }
 .tip {
   position: absolute; top: 0; width: 120px; pointer-events: none; background: var(--text); color: #fff;
   border-radius: 8px; padding: 6px 10px; display: flex; flex-direction: column; font-size: .85rem; line-height: 1.35;
@@ -185,6 +185,6 @@ const barPath = (b: { x: number; y: number; w: number; h: number }) => {
 .stat-card h4 { margin: 0 0 8px; font-size: .95rem; }
 .row-balls { display: flex; flex-wrap: wrap; gap: 6px; }
 .nb { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
-.nb small { color: var(--muted); font-size: .72rem; }
+.nb small { color: var(--muted); font-size: .8rem; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 </style>
