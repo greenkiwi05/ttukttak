@@ -47,6 +47,21 @@ export function yearList(year, hol) {
 }
 
 /**
+ * 처음 보여 줄 해: 12월이고 다음 해 공휴일이 발표돼 있으면 다음 해 (연말에는 다음 해 연휴·연차 계획을 찾는 사람이 많다)
+ * @param {string} today 'YYYY-MM-DD'  @param {Map<string,string[]>} hol
+ */
+export function defaultYear(today, hol) {
+  const y = Number(today.slice(0, 4));
+  return today.slice(5, 7) === '12' && yearList(y + 1, hol).length > 0 ? y + 1 : y;
+}
+
+/** 오늘 이후 가장 가까운 공휴일 (해를 넘어가도 찾음) */
+export function nextHoliday(today, hol) {
+  const d = [...hol.keys()].filter((k) => k >= today).sort()[0];
+  return d ? { date: d, names: hol.get(d) } : null;
+}
+
+/**
  * 두 날짜 사이 영업일 수 (주말·공휴일 제외)
  * @param {{ from: string, to: string, hol: Map<string,string[]>, extra?: Set<string>, includeStart?: boolean, includeEnd?: boolean }} p
  * @returns {{ days: number, calendar: number, weekends: number, holidays: { date: string, names: string[] }[], extraDays: number } | { error: string }}

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 공휴일 달력 UI. 로직은 src/lib/holidays.js, 데이터는 /api/holidays (한국천문연구원 특일 정보)
 import { ref, computed, onMounted } from 'vue';
-import { loadHolidays, yearList, longWeekends, bridgeDays, monthGrid, daysBetween, dow, isWeekend } from '../../lib/holidays.js';
+import { loadHolidays, yearList, longWeekends, bridgeDays, monthGrid, daysBetween, dow, isWeekend, defaultYear, nextHoliday } from '../../lib/holidays.js';
 
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const thisYear = Number(today.slice(0, 4));
@@ -9,12 +9,15 @@ const hol = ref<Map<string, string[]> | null>(null);
 const range = ref<{ min: number; max: number } | null>(null);
 const state = ref<'loading' | 'ok' | 'fail'>('loading');
 const year = ref(thisYear);
+const jumped = ref(false); // 연말이라 다음 해를 먼저 보여 줌
 
 onMounted(async () => {
   const d = await loadHolidays();
   if (!d) { state.value = 'fail'; return; }
   hol.value = d.map;
   range.value = d.range;
+  year.value = defaultYear(today, d.map);
+  jumped.value = year.value !== thisYear;
   const q = Number(new URLSearchParams(location.search).get('year'));
   if (q && d.range && q >= d.range.min && q <= d.range.max) year.value = q;
   state.value = 'ok';
@@ -25,7 +28,7 @@ const list = computed(() => (hol.value ? yearList(year.value, hol.value) : []));
 const weekdayCount = computed(() => list.value.filter((h) => !h.weekend).length);
 const lw = computed(() => (hol.value ? longWeekends(year.value, hol.value) : []));
 const br = computed(() => (hol.value ? bridgeDays(year.value, hol.value) : []));
-const next = computed(() => list.value.find((h) => h.date >= today) ?? null);
+const next = computed(() => (hol.value ? nextHoliday(today, hol.value) : null));
 const md = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`;
 const dday = (d: string) => { const n = daysBetween(today, d); return n === 0 ? '오늘' : n > 0 ? `D-${n}` : '지남'; };
 const months = computed(() => Array.from({ length: 12 }, (_, i) => ({ m: i + 1, weeks: monthGrid(year.value, i + 1) })));
@@ -46,13 +49,14 @@ const go = (n: number) => { const y = year.value + n; if (range.value && y >= ra
       <b>{{ year }}년</b>
       <button type="button" class="btn-sub" :disabled="!range || year > range.max" aria-label="다음 해" @click="go(1)">▶</button>
     </div>
+    <p v-if="jumped && year === thisYear + 1" class="jump">연말이라 {{ year }}년 공휴일을 먼저 보여 드려요. <button type="button" class="link" @click="year = thisYear">{{ thisYear }}년 보기</button></p>
 
     <p v-if="!has" class="notice">{{ year }}년 공휴일은 아직 발표되지 않았어요. 정부가 발표하면 자동으로 반영돼요.</p>
     <template v-else>
       <div class="result" aria-live="polite">
         <div class="sub">{{ year }}년 공휴일</div>
         <div class="big">{{ list.length }}일 <small class="muted" style="font-size: 1rem">(평일 {{ weekdayCount }}일)</small></div>
-        <p v-if="next && year === thisYear" class="sub" style="margin: 6px 0 0">
+        <p v-if="next && next.date.startsWith(year + '-')" class="sub" style="margin: 6px 0 0">
           다음 공휴일: <b>{{ md(next.date) }}({{ dow(next.date) }}) {{ next.names.join('·') }}</b> · {{ dday(next.date) }}
         </p>
       </div>
@@ -106,11 +110,13 @@ const go = (n: number) => { const y = year.value + n; if (range.value && y >= ra
 <style scoped>
 .year-nav { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 1.2rem; margin-bottom: 12px; }
 .year-nav .btn-sub { margin-top: 0; padding: 8px 14px; }
+.jump { text-align: center; margin: -4px 0 12px; color: var(--muted); font-size: .95rem; }
+.link { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .h3 { margin: 22px 0 6px; font-size: 1rem; }
 .plain { margin: 0; padding-left: 18px; line-height: 1.8; }
 .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .month { border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fff; }
-.month table { width: 100%; border-collapse: collapse; font-size: .8rem; text-align: center; margin-top: 4px; }
+.month table { width: 100%; border-collapse: collapse; font-size: .875rem; text-align: center; margin-top: 4px; }
 .month th { font-weight: 600; color: var(--muted); padding: 2px 0; }
 .month td { padding: 3px 0; border-radius: 6px; }
 .sun { color: #e03131; }

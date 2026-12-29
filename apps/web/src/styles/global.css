@@ -287,7 +287,7 @@ summary { cursor: pointer; font-weight: 600; }
 .table th, .table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 .table th:first-child, .table td:first-child { text-align: left; }
 .table th { background: var(--bg); font-weight: 600; }
-.table tr.past td { color: #b0aea6; }
+.table tr.past td { color: #8a887f; }
 .table tr.next td { background: var(--accent-soft); font-weight: 700; }
 .drop {
   display: block; border: 2px dashed var(--line); border-radius: var(--radius); padding: 28px 16px;

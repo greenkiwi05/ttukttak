@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { holidayMap, yearRange, businessDays, addBusinessDays, longWeekends, bridgeDays, monthGrid, parseExtra, yearList, dow, loadHolidays } from '../src/lib/holidays.js';
+import { holidayMap, yearRange, businessDays, addBusinessDays, longWeekends, bridgeDays, monthGrid, parseExtra, yearList, dow, loadHolidays, defaultYear, nextHoliday } from '../src/lib/holidays.js';
 
 // 테스트용 가상 공휴일 (실제 목록이 아님 — 로직 검사용)
 const data = {
@@ -68,4 +68,14 @@ test('불러오기: 실패하면 null', async () => {
   assert.equal(await loadHolidays(async () => ({ ok: false })), null);
   const d = await loadHolidays(async () => ({ ok: true, json: async () => data }));
   assert.equal(d.range.max, 2030);
+});
+
+test('처음 보여 줄 해와 다음 공휴일', () => {
+  const h = holidayMap({ years: { 2030: [{ date: '2030-12-25', name: '성탄' }], 2031: [{ date: '2031-01-01', name: '새해' }] } });
+  assert.equal(defaultYear('2030-11-30', h), 2030);
+  assert.equal(defaultYear('2030-12-01', h), 2031);
+  assert.equal(defaultYear('2031-12-28', h), 2031); // 다음 해 발표 전이면 올해
+  assert.deepEqual(nextHoliday('2030-12-24', h), { date: '2030-12-25', names: ['성탄'] });
+  assert.equal(nextHoliday('2030-12-26', h).date, '2031-01-01');
+  assert.equal(nextHoliday('2031-01-02', h), null);
 });
