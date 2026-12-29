@@ -100,6 +100,17 @@ export const SCHEDULE = [
     usual: '하루 약 12회 (새 값은 영업일 오후 1시 이후 하루 1번)',
     run: jobs.gold,
   },
+  {
+    id: 'exams',
+    title: '자격증 시험일정 (올해·다음 해 국가기술자격 + 종목 목록)',
+    crons: ['50 * * * *'],
+    kst: '매시 50분 (12시간 지났을 때만)',
+    source: '한국산업인력공단 국가자격 시험일정·종목 목록 (공공데이터포털·큐넷)',
+    key: 'HOLIDAY_KEY',
+    maxCalls: 9, // 해마다 최대 4쪽 × 2해 + 종목 목록 1
+    usual: '하루 약 10회 (12시간마다 5회)',
+    run: jobs.exams,
+  },
 ];
 
 /** wrangler.jsonc에 있어야 할 cron 목록 */

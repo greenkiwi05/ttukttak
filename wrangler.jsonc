@@ -20,6 +20,6 @@
   "d1_databases": [{ "binding": "DB", "database_name": "ttukttak-rates" }],
   // 정기 작업 시각 (UTC). 무엇을 언제 왜 부르는지는 apps/api/src/schedule.js 일정표에 모아 둠 (`npm run schedule`로 보기).
   // 여기와 일정표의 cron이 어긋나면 apps/api/tests/schedule.test.js가 실패한다.
-  "triggers": { "crons": ["*/10 2-3 * * MON-FRI", "0 8 * * MON-FRI", "5 * * * *", "35 * * * *"] },
+  "triggers": { "crons": ["*/10 2-3 * * MON-FRI", "0 8 * * MON-FRI", "5 * * * *", "35 * * * *", "50 * * * *"] },
   "observability": { "enabled": true }
 }

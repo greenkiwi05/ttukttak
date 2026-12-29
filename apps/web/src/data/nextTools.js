@@ -13,6 +13,7 @@ export const NEXT_TOOLS = {
   'time-calculator': [['work-hours', '출퇴근 시각으로 근무시간을 더해요'], ['world-time', '해외 도시 시간과 시차를 봐요']],
   holidays: [['business-days', '공휴일 빼고 영업일을 계산해요'], ['d-day', '다음 연휴까지 남은 날을 세요']],
   'solar-terms': [['lunar-calendar', '음력·양력 날짜를 바꿔요'], ['holidays', '올해 공휴일과 연휴를 봐요']],
+  'exam-schedule': [['d-day', '시험날까지 남은 날을 세요'], ['id-photo', '원서 접수용 증명사진을 규격에 맞춰요']],
   'business-days': [['holidays', '올해 공휴일과 연휴를 확인해요'], ['days-between', '주말 포함 전체 일수를 세요']],
   'world-time': [['exchange-rate', '여행지 환율을 계산해요'], ['time-calculator', '비행 시간을 더해 도착 시각을 계산해요']],
   'days-between': [['d-day', '목표일까지 남은 날을 세요'], ['business-days', '주말·공휴일 빼고 영업일만 세요']],

@@ -87,6 +87,7 @@ export const CATEGORY_INTRO = {
       ] },
       { h: '달력', items: [
         ['holidays', '올해와 내년 공휴일, 연휴, 연차 쓰기 좋은 날을 봐요.'],
+        ['exam-schedule', '기사·기능사 자격증 시험의 회차별 접수·시험·발표 날짜를 봐요.'],
         ['solar-terms', '입춘·동지 같은 24절기 날짜를 확인해요.'],
       ] },
     ],

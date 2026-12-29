@@ -7,6 +7,7 @@ import { LOTTO_KV, roundDetail } from './lotto.js';
 import { HOLIDAY_KV, TERMS_KV } from './holidays.js';
 import { FUEL_KV } from './fuel.js';
 import { GOLD_KV } from './gold.js';
+import { EXAMS_KV, jmSchedule } from './exams.js';
 import { ipInfo } from './ip.js';
 import { KV, refreshRates, lottoFromVisit } from './jobs.js';
 import { jobsFor, SCHEDULE } from './schedule.js';
@@ -23,12 +24,12 @@ async function stored(env, kvKey, errKey, emptyMsg, maxAge) {
 async function status(env) {
   const get = (k) => env.RATES.get(k, 'json').catch(() => null);
   const jobs = await Promise.all(SCHEDULE.map(async (j) => ({ id: j.id, title: j.title, kst: j.kst, last: await get(`job:${j.id}`) })));
-  const [rates, holidays, terms, lotto, fuel, gold, cursor, done, cov] = await Promise.all([
-    get(KV.rates), get(HOLIDAY_KV), get(TERMS_KV), get(LOTTO_KV), get(FUEL_KV), get(GOLD_KV),
+  const [rates, holidays, terms, lotto, fuel, gold, exams, cursor, done, cov] = await Promise.all([
+    get(KV.rates), get(HOLIDAY_KV), get(TERMS_KV), get(LOTTO_KV), get(FUEL_KV), get(GOLD_KV), get(EXAMS_KV),
     env.RATES.get('backfill:cursor'), env.RATES.get(DONE_KEY), coverage(env.DB).catch(() => null),
   ]);
   const errors = {};
-  for (const [k, key] of Object.entries({ rates: KV.ratesError, holidays: KV.holidaysError, terms: KV.termsError, lotto: KV.lottoError, fuel: KV.fuelError, gold: KV.goldError })) errors[k] = (await get(key))?.reason ?? null;
+  for (const [k, key] of Object.entries({ rates: KV.ratesError, holidays: KV.holidaysError, terms: KV.termsError, lotto: KV.lottoError, fuel: KV.fuelError, gold: KV.goldError, exams: KV.examsError })) errors[k] = (await get(key))?.reason ?? null;
   return json({
     now: new Date().toISOString(),
     jobs,
@@ -40,9 +41,17 @@ async function status(env) {
       lottoLatest: lotto?.latest?.round ?? null,
       fuel: fuel?.date ?? null,
       gold: gold?.date ?? null,
+      exams: exams ? { fetchedAt: exams.fetchedAt, years: Object.fromEntries(Object.entries(exams.years ?? {}).map(([y, v]) => [y, v.length])), jm: exams.jm?.length ?? 0 } : null,
     },
     lastErrors: errors,
   });
+}
+
+// 종목 하나의 시험일정: 큐넷에서 받아 6시간 캐시 (종목 코드는 공개 코드라 개인정보 아님)
+async function jmApi(url, env) {
+  const r = await jmSchedule({ key: env.HOLIDAY_KEY, fetch: (u, i) => fetch(u, i), cd: url.searchParams.get('cd') ?? '' });
+  if ('error' in r) return json({ error: r.status === 400 ? r.error : '큐넷에서 일정을 받지 못했어요. 잠시 후 다시 시도해 주세요' }, r.status);
+  return json(r, 200, 21600);
 }
 
 async function lottoRoundApi(url, env) {
@@ -123,6 +132,8 @@ export default {
       if (url.pathname === '/api/solar-terms') return await stored(env, TERMS_KV, KV.termsError, '24절기를 아직 불러오지 못했어요', 86400);
       if (url.pathname === '/api/fuel') return await stored(env, FUEL_KV, KV.fuelError, '유가를 아직 불러오지 못했어요', 1800);
       if (url.pathname === '/api/gold') return await stored(env, GOLD_KV, KV.goldError, '금 시세를 아직 불러오지 못했어요', 1800);
+      if (url.pathname === '/api/exams') return await stored(env, EXAMS_KV, KV.examsError, '시험일정을 아직 불러오지 못했어요', 3600);
+      if (url.pathname === '/api/exams/jm') return await cached(request, ctx, () => jmApi(url, env));
       if (url.pathname === '/api/lotto/round') return await cached(request, ctx, () => lottoRoundApi(url, env));
     } catch (e) {
       console.log('API 오류:', String(e));
