@@ -69,6 +69,8 @@ function onBlur() { setTimeout(() => (focus.value = false), 150); }
 function onEnter() { if (hits.value[0]) pick(hits.value[0]); }
 const past = (e: { range: [string, string] }) => e.range[1] < today;
 const now = (e: { range: [string, string] }) => e.range[0] <= today && today <= e.range[1];
+/** 받침이 있으면 '을', 없으면 '를' */
+const eulReul = (w: string) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '을' : '를'; };
 const fieldName = (f: string) => f.replaceAll('.', '·');
 const updated = computed(() => (data.value?.fetchedAt ? new Date(Date.parse(data.value.fetchedAt) + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') : ''));
 </script>
@@ -101,7 +103,7 @@ const updated = computed(() => (data.value?.fetchedAt ? new Date(Date.parse(data
       <p v-if="jmState === 'loading'" class="muted">{{ picked.name }} 일정을 불러오는 중이에요…</p>
       <p v-else-if="jmState === 'fail'" class="notice">큐넷에서 이 종목 일정을 받지 못했어요. 잠시 후 다시 시도해 주세요.</p>
       <template v-else-if="jmView">
-        <p v-if="!jmView.regular.length && !jmView.always.length" class="notice">올해·내년 일정이 아직 없어요. 큐넷에 일정이 올라오면 여기에도 나와요.</p>
+        <p v-if="!jmView.regular.length && !jmView.always.length" class="notice">{{ jmView.hasAlways ? `${thisYear}년 상시 시험은 모두 끝났어요. ${thisYear + 1}년 일정이 큐넷에 올라오면 여기에 나와요.` : '올해·내년 일정이 아직 없어요. 큐넷에 일정이 올라오면 여기에도 나와요.' }}</p>
         <div v-for="r in jmView.regular" :key="r.year + r.title" class="round" :class="roundState(r, today).key">
           <div class="r-head"><b>{{ r.year }}년 {{ roundName(r) }}</b><span class="badge" :class="roundState(r, today).key">{{ roundState(r, today).text }}</span></div>
           <table class="ev"><tbody>
@@ -121,7 +123,7 @@ const updated = computed(() => (data.value?.fetchedAt ? new Date(Date.parse(data
           </table></div>
           <p v-if="jmView.alwaysMore" class="muted small">그 뒤로도 상시 회차가 {{ jmView.alwaysMore }}개 더 있어요.</p>
         </template>
-        <p class="muted small">응시 자격과 시험 과목, 정확한 접수 시간은 <a :href="QNET" target="_blank" rel="noopener">큐넷</a>에서 '{{ picked.name }}'을 검색해 확인하세요.</p>
+        <p class="muted small">응시 자격과 시험 과목, 정확한 접수 시간은 <a :href="QNET" target="_blank" rel="noopener">큐넷</a>에서 '{{ picked.name }}'{{ eulReul(picked.name) }} 검색해 확인하세요.</p>
       </template>
     </section>
 
