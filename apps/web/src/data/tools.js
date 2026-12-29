@@ -121,7 +121,11 @@ export const TOOLS = [
 
 export const liveTools = () => TOOLS.filter((t) => t.status === 'live');
 /** 카테고리별 공개 도구. planned(준비 중)는 홈·카테고리·메뉴 어디에도 보이지 않는다 */
-export const toolsIn = (cat) => TOOLS.filter((t) => t.category === cat && t.status === 'live' && !t.parent);
+/** 많이 찾는 도구 (네이버 검색·블로그 유입 기준, 많이 찾는 순). 홈 맨 위에 보이고, 카테고리 안에서도 앞에 온다 */
+export const POPULAR = ['neis-byte', 'id-photo', 'qr-scan', 'gold-calculator', 'exchange-rate', 'gpa-calculator', 'seat-arrangement', 'holidays'];
+const rank = (slug) => { const i = POPULAR.indexOf(slug); return i < 0 ? POPULAR.length : i; };
+export const popularTools = () => POPULAR.map(getTool).filter((t) => t && t.status === 'live');
+export const toolsIn = (cat) => TOOLS.filter((t) => t.category === cat && t.status === 'live' && !t.parent).sort((a, b) => rank(a.slug) - rank(b.slug));
 export const getTool = (slug) => TOOLS.find((t) => t.slug === slug);
 
 /** 같은 카테고리 우선, 그다음 다른 live 도구 */

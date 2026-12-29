@@ -20,3 +20,14 @@ test('목록에 있는 slug는 모두 등록된 도구', () => {
     for (const [s] of list) assert.equal(getTool(s)?.status, 'live', `${slug} → ${s}`);
   }
 });
+
+test('많이 찾는 도구: 모두 공개된 도구, 카테고리 안에서 앞에 온다', async () => {
+  const { POPULAR, popularTools, toolsIn, getTool } = await import('../src/data/tools.js');
+  assert.equal(popularTools().length, POPULAR.length);
+  assert.equal(new Set(POPULAR).size, POPULAR.length);
+  for (const slug of POPULAR) {
+    const list = toolsIn(getTool(slug).category).map((t) => t.slug);
+    const before = list.slice(0, list.indexOf(slug));
+    assert.ok(before.every((s) => POPULAR.includes(s)), `${slug} 앞에 인기 도구가 아닌 도구가 있음`);
+  }
+});
