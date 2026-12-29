@@ -60,6 +60,9 @@ test('기념일: 주년, 2/29 시작, 정렬과 다음 기념일', () => {
 test('날짜 사이: 일수·포함·뒤바뀐 입력', () => {
   assert.equal(daysBetween('2026-01-01', '2026-12-31').days, 364);
   assert.equal(daysBetween('2026-01-01', '2026-12-31', true).days, 365);
+  { const y = daysBetween('2026-01-01', '2026-12-31', true); assert.deepEqual([y.months, y.monthRestDays], [12, 0]); } // 11개월 31일이 아니라 12개월
+  { const m = daysBetween('2026-01-01', '2026-01-31', true); assert.deepEqual([m.months, m.monthRestDays], [1, 0]); }
+  { const n = daysBetween('2026-01-01', '2026-12-31'); assert.deepEqual([n.months, n.monthRestDays], [11, 30]); }
   const r = daysBetween('2026-12-31', '2026-01-01');
   assert.equal(r.swapped, true); assert.equal(r.days, 364);
   assert.equal(daysBetween('2026-11-15', '2026-11-15').days, 0);

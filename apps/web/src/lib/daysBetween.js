@@ -24,11 +24,12 @@ export function daysBetween(startStr, endStr, includeStart = false) {
   if (swapped) [s, e] = [e, s];
   const plus = includeStart ? 1 : 0;
   const days = e - s + plus;
-  const md = monthsAndDays(fromDayNum(s), fromDayNum(e));
+  // 시작일을 포함하면 종료일 다음 날까지로 개월을 센다 (1/1~12/31 → 12개월 0일)
+  const md = monthsAndDays(fromDayNum(s), fromDayNum(e + plus));
   return {
     days,
     weeks: Math.floor(days / 7), restDays: days % 7,
-    months: md.months, monthRestDays: md.days + plus,
+    months: md.months, monthRestDays: md.days,
     weekdays: countWeekdays(includeStart ? s : s + 1, e),
     swapped,
   };
