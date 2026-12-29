@@ -9,7 +9,7 @@ import { FUEL_KV } from './fuel.js';
 import { GOLD_KV } from './gold.js';
 import { EXAMS_KV, jmSchedule } from './exams.js';
 import { ipInfo } from './ip.js';
-import { KV, refreshRates, lottoFromVisit } from './jobs.js';
+import { KV, refreshRates, lottoFromVisit, mask } from './jobs.js';
 import { jobsFor, SCHEDULE } from './schedule.js';
 
 // 저장된 값(문자열 JSON)이 있으면 그대로, 없으면 마지막 실패 이유와 함께 503
@@ -50,7 +50,11 @@ async function status(env) {
 // 종목 하나의 시험일정: 큐넷에서 받아 6시간 캐시 (종목 코드는 공개 코드라 개인정보 아님)
 async function jmApi(url, env) {
   const r = await jmSchedule({ key: env.HOLIDAY_KEY, fetch: (u, i) => fetch(u, i), cd: url.searchParams.get('cd') ?? '' });
-  if ('error' in r) return json({ error: r.status === 400 ? r.error : '큐넷에서 일정을 받지 못했어요. 잠시 후 다시 시도해 주세요' }, r.status);
+  if ('error' in r) {
+    if (r.status === 400) return json({ error: r.error }, 400);
+    console.log('종목 일정 실패:', mask(r.error, env.HOLIDAY_KEY));
+    return json({ error: '큐넷에서 일정을 받지 못했어요. 잠시 후 다시 시도해 주세요', reason: mask(r.error, env.HOLIDAY_KEY) }, r.status);
+  }
   return json(r, 200, 21600);
 }
 
