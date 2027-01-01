@@ -20,7 +20,8 @@ test('회차 일정 목록과 이름', () => {
   assert.equal(roundName({ title: '전문자격 (2027년도 64회 1차)', seq: 64 }), '제64회 1차');
   assert.equal(range(['2026-01-12', '2026-01-15']), '1/12(월) ~ 1/15(목)');
   assert.equal(range(['2026-03-11', '2026-03-11']), '3/11(수)');
-  assert.equal(events({ ...gisa1, qual: 'S', prac: null })[0].part, '시험'); // 전문자격은 필기·실기 대신 '시험'
+  assert.equal(events({ ...gisa1, qual: 'S', prac: null })[0].part, '시험');
+  assert.equal(events({ ...gisa1, grade: '기술사' }).at(-1).part, '면접'); // 기술사 2차는 면접 // 전문자격은 필기·실기 대신 '시험'
 });
 
 test('접수 중·다음 접수', () => {

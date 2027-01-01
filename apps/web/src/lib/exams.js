@@ -17,10 +17,10 @@ export const range = (r) => (!r ? '-' : r[0] === r[1] ? mdw(r[0]) : `${mdw(r[0])
 /** '기사 (2026년도 제1회)' → '제1회' */
 export const roundName = (r) => r.title.match(/제?\d+회(?:\s*\d차|\s*필기|\s*실기|\s*면접)?/)?.[0]?.replace(/^(\d)/, '제$1') ?? `${r.seq}회`;
 
-/** 회차의 모든 일정 [{ part: '필기'|'실기', what: '접수'|'추가 접수'|'시험'|'발표', range: [s, e] }] (날짜순) */
+/** 회차의 모든 일정 [{ part: '필기'|'실기'|'면접'(기술사 2차)|'시험'(전문자격), what: '접수'|'추가 접수'|'시험'|'발표', range: [s, e] }] (날짜순) */
 export function events(r) {
   const out = [];
-  for (const [key, part] of [['doc', r.qual === 'T' ? '필기' : '시험'], ['prac', '실기']]) {
+  for (const [key, part] of [['doc', r.qual === 'T' ? '필기' : '시험'], ['prac', r.grade === '기술사' ? '면접' : '실기']]) {
     const p = r[key];
     if (!p) continue;
     p.reg.forEach((w, i) => out.push({ part, what: i ? '추가 접수' : '접수', range: w }));
